@@ -2,7 +2,7 @@
     "name": "Webdados MCP Connector",
     "alias": "webdadosmcpconnector",
     "description": "Connect AI assistants (Claude, ChatGPT, Cursor and others) to FreeScout through the Model Context Protocol (MCP). Each agent connects as themselves and keeps their own permissions.",
-    "version": "0.3",
+    "version": "0.4",
     "detailsUrl": "https://github.com/webdados/WebdadosMcpConnector",
     "author": "Webdados - Marco Almeida",
     "authorUrl": "https://www.webdados.pt",

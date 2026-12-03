@@ -1,6 +1,6 @@
 # Changelog
 
-## TBA
+## 0.4 - 2026-12-03
 
 * Replies, notes, drafts and new conversations written by the assistant can have bold, italic, links and bulleted or numbered lists, saved exactly as FreeScout's reply editor saves them, so a draft opens and can be edited in FreeScout as if it had been typed there
 * The assistant reads replies, notes and drafts with their formatting, and saved replies too, so it can start from a template or update a draft without losing bold, lists or links
