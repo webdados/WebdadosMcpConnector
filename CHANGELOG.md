@@ -5,6 +5,7 @@
 * Replies, notes, drafts and new conversations written by the assistant can have bold, italic, links and bulleted or numbered lists, saved exactly as FreeScout's reply editor saves them, so a draft opens and can be edited in FreeScout as if it had been typed there
 * The assistant reads replies, notes and drafts with their formatting, and saved replies too, so it can start from a template or update a draft without losing bold, lists or links
 * When updating a draft, the assistant can change one passage or add text at the end, leaving the rest as it is, and it no longer removes formatting added in FreeScout without saying so: it asks first
+* ChatGPT can connect with its own sign-in, with no registration step, as Claude does
 * Updating a draft no longer clears the CC and BCC added to it in FreeScout. The assistant can also set the CC and BCC of drafts and replies when you ask it to
 
 ## 0.3 - 2026-12-01

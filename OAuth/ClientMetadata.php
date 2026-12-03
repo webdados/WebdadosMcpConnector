@@ -186,7 +186,7 @@ class ClientMetadata
             ? is_array($methods) && in_array('none', $methods, true)
             : $method === 'none';
         if (!$supports_public || isset($document['client_secret']) || isset($document['client_secret_expires_at'])) {
-            throw $fail('only public apps (token_endpoint_auth_method "none") are supported');
+            throw $fail('only public apps are supported ("none" in token_endpoint_auth_methods_supported, or as token_endpoint_auth_method), with no client secret');
         }
         $uris = $document['redirect_uris'] ?? null;
         if (!is_array($uris) || !$uris || count($uris) > 10) {
