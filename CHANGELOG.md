@@ -5,10 +5,11 @@
 * Replies, notes, drafts and new conversations written by the assistant can have bold, italic, links and bulleted or numbered lists, saved exactly as FreeScout's reply editor saves them, so a draft opens and can be edited in FreeScout as if it had been typed there
 * The assistant reads replies, notes and drafts with their formatting, and saved replies too, so it can start from a template or update a draft without losing bold, lists or links
 * When updating a draft, the assistant can change one passage or add text at the end, leaving the rest as it is, and it no longer removes formatting added in FreeScout without saying so: it asks first
-* New setting, off by default: an administrator can let the assistant read the billing and shipping addresses, phone numbers and emails of WooCommerce orders. The settings page warns that this sends customers' personal data to the AI assistant of everyone who connects
 * ChatGPT can connect with its own sign-in, with no registration step, as Claude does
+* The assistant can set the CC and BCC of drafts and replies when you ask it to
+* New setting, off by default: an administrator can let the assistant read the billing and shipping addresses, phone numbers and emails of WooCommerce orders. The settings page warns that this sends customers' personal data to the AI assistant of everyone who connects
 * The sign-in page and the settings page now say that allowing changes also lets the assistant delete conversations and start new ones, and that sending includes new conversations
-* Updating a draft no longer clears the CC and BCC added to it in FreeScout. The assistant can also set the CC and BCC of drafts and replies when you ask it to
+* Updating a draft no longer clears the CC and BCC added to it in FreeScout
 
 ## 0.3 - 2026-12-01
 

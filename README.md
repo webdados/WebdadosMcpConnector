@@ -45,7 +45,7 @@ Every write goes through FreeScout's own code, so it behaves as if the user had 
 
 - FreeScout 1.8.251 or newer, on PHP 7.1 or newer (checked on 7.1 and 8.4).
 - A public HTTPS address for FreeScout, for assistants that connect from their own servers (Claude and ChatGPT do).
-- Outgoing HTTPS from the server, for apps that identify themselves with a metadata document (Claude does).
+- Outgoing HTTPS from the server, for apps that identify themselves with a metadata document (Claude and ChatGPT do).
 
 ## Installation
 
@@ -53,13 +53,15 @@ Every write goes through FreeScout's own code, so it behaves as if the user had 
 2. In FreeScout, go to Manage > Modules and activate "Webdados MCP Connector". Activating creates the module's tables.
 3. In Manage > Settings > MCP Connector, decide whether assistants may make changes and send (off by default).
 
-To update, replace the folder with the new release and run `php artisan migrate --force`, or use Update on the Modules page, which does both.
+FreeScout checks for new versions of the module by itself: when a release is out, Manage > Modules shows it with an Update button, which downloads the release from GitHub and runs the module's migrations. `php artisan freescout:module-update WebdadosMcpConnector` does the same from the command line. To update by hand, replace the folder with the new release and run `php artisan migrate --force`.
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Connecting an AI assistant
 
-It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai and the Claude apps). Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/mcp-connector` and choose to sign in. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
+It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai and the Claude apps) and ChatGPT. Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/mcp-connector` and choose to sign in. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
 
-Apps can identify themselves in either of the two ways MCP allows: with a Client ID Metadata Document (the app's ID is the address of a small JSON file it publishes, as Claude does, so nothing needs registering), or with dynamic client registration. For an app that uses a metadata document, the consent page also shows the site that published it. The document is fetched at sign-in only from public https addresses, without following redirects, up to 5 KB, and kept for as long as its cache headers allow (between one minute and one day).
+Apps can identify themselves in either of the two ways MCP allows: with a Client ID Metadata Document (the app's ID is the address of a small JSON file it publishes, as Claude and ChatGPT do, so nothing needs registering), or with dynamic client registration. For an app that uses a metadata document, the consent page also shows the site that published it. The document is fetched at sign-in only from public https addresses, without following redirects, up to 5 KB, and kept for as long as its cache headers allow (between one minute and one day).
 
 Whether the assistant asks before each tool call is up to the assistant, not the module. Claude asks by default; each tool's permission can be changed in the connector's settings in Claude. The module marks read tools as read-only, which some assistants use to ask less.
 
