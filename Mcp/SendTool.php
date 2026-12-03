@@ -86,6 +86,7 @@ abstract class SendTool extends WriteTool
         throw new ToolError('Not sent yet. This conversation already has a reply scheduled to go out later ('.$list.'). '
             .'Send Later sends every scheduled reply in a conversation as soon as any reply goes out: sending now sends that one immediately too, '
             .'and scheduling this one makes both go out at the earlier time. Ask the user which they want: cancel the scheduled reply first '
-            .'(cancel_scheduled_reply), or go ahead anyway by repeating this call with acknowledge_scheduled: true.');
+            .(\Modules\WebdadosMcpConnector\Integrations\SendLater::supportsActions() ? '(cancel_scheduled_reply)' : '(with Cancel on that reply in FreeScout)')
+            .', or go ahead anyway by repeating this call with acknowledge_scheduled: true.');
     }
 }

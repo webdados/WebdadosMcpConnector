@@ -20,6 +20,9 @@ echo "$r" | python3 -c "import json,sys; d=json.load(sys.stdin); t=[x for x in d
 $T agent search_conversations '{"query":"VAT"}' | grep -q '"has_scheduled_reply": true' && ok "has_scheduled_reply in search" || fail "search"
 source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' | grep -q 'scheduled_for' && ok "instructions mention it" || fail "instructions"
 
+tools_as() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer ${!1}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools_as FREESCOUT_SANDBOX_AGENT_SEND_TOKEN | grep -q acknowledge_scheduled && ok "acknowledge_scheduled offered" || fail "acknowledge_scheduled missing"
+
 echo "2. date passed"
 schedule "-1 hour" 0
 $T agent get_conversation "{\"id\":$C}" | grep -qE 'scheduled_for|has_scheduled_reply' && fail "still marked" || ok "not marked once the date has passed"
@@ -28,6 +31,7 @@ echo "3. Send Later inactive"
 schedule "+1 day" 1; active false
 $T agent get_conversation "{\"id\":$C}" | grep -qE 'scheduled_for|has_scheduled_reply' && fail "marked while inactive" || ok "results unchanged while inactive"
 source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}' | grep -q 'scheduled_for' && fail "instructions while inactive" || ok "no instruction line while inactive"
+tools_as FREESCOUT_SANDBOX_AGENT_SEND_TOKEN | grep -q acknowledge_scheduled && fail "acknowledge_scheduled while inactive" || ok "no acknowledge_scheduled while inactive"
 active true; schedule "-1 hour" 0
 
 echo; [ $FAILED = 0 ] && echo "ALL OK" || echo "SOME CHECKS FAILED"

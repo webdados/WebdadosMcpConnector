@@ -3,6 +3,7 @@
 namespace Modules\WebdadosMcpConnector\Tools;
 
 use App\Thread;
+use Modules\WebdadosMcpConnector\Integrations\SavedReplies;
 use Modules\WebdadosMcpConnector\Mcp\Context;
 use Modules\WebdadosMcpConnector\Mcp\ToolError;
 use Modules\WebdadosMcpConnector\Mcp\WriteTool;
@@ -30,7 +31,8 @@ class SaveDraft extends WriteTool
             .'A new draft goes to the conversation\'s customer and its CC/BCC; an updated draft keeps its own recipients, including any changed in FreeScout, unless you give cc or bcc. '
             .'Give draft_id (from save_draft or get_conversation) to update your own draft instead of adding another: either the whole "text", starting from the draft\'s "markdown" in get_conversation so formatting added in FreeScout is kept, '
             .'or "edits" and "append" to change only part of it. '
-            .'When get_conversation returns a reply_template, start the draft from it, as FreeScout\'s editor does. "text" is '.DraftBody::MARKDOWN;
+            .(SavedReplies::active() ? 'When get_conversation returns a reply_template, start the draft from it, as FreeScout\'s editor does. ' : '')
+            .'"text" is '.DraftBody::MARKDOWN;
     }
 
     public function inputSchema()

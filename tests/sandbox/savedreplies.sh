@@ -39,10 +39,14 @@ r=$($T agent get_conversation "{\"id\":$C}")
 echo "$r" | python3 -c "import json,sys; t=json.load(sys.stdin)['reply_template']; assert t['name']=='Default greeting' and 'Hello Ana,' in t['text'] and 'Kind regards' in t['text']" && ok "default template, filled in" || fail "$(echo "$r" | grep -o '"reply_template".\{0,200\}')"
 $T agent search_conversations '{"per_page":1}' | grep -q reply_template && fail "in search" || ok "not added to search results"
 
+tools_as() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer ${!1}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools_as FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN | grep -q "returns a reply_template" && ok "save_draft mentions reply_template" || fail "save_draft description"
+
 echo "5. module inactive"
 php_app "\App\Module::setActive('savedreplies', false);"
 tools | grep -q list_saved_replies && fail "listed while inactive" || ok "tools not listed"
 $T agent get_conversation "{\"id\":$C}" | grep -q reply_template && fail "template while inactive" || ok "no reply_template"
+tools_as FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN | grep -q "returns a reply_template" && fail "save_draft mentions reply_template while inactive" || ok "save_draft does not mention reply_template"
 php_app "\App\Module::setActive('savedreplies', true);"
 q "delete from saved_replies"
 

@@ -35,6 +35,26 @@ https://claude.com"
 [ "$(setting order_addresses)" = 0 ] && ok "customer addresses unticked: off again" || fail "customer addresses still on"
 code=$(curl -s -b $JG -o /dev/null -w '%{http_code}' $B/app-settings/webdadosmcpconnector); [ "$code" != 200 ] && ok "agent cannot open the settings section ($code)" || fail "agent opened settings"
 
+echo "1b. customer addresses switch only with the WooCommerce module"
+php_app "\\App\\Module::setActive('woocommerce', false); \\Option::set('webdadosmcpconnector.order_addresses', true);"
+p=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector)
+echo "$p" | grep -q 'id="mcp_order_addresses"' && fail "switch shown without the module" || ok "switch hidden without the WooCommerce module"
+t=$(echo "$p" | csrf)
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
+https://claude.com"
+[ "$(setting order_addresses)" = 1 ] && ok "saving the page then leaves the stored value alone" || fail "hidden setting reset by saving"
+php_app "\\App\\Module::setActive('woocommerce', true); \\Option::set('webdadosmcpconnector.order_addresses', false);"
+curl -s -b $JA $B/app-settings/webdadosmcpconnector | grep -q 'id="mcp_order_addresses"' && ok "shown again with the module active" || fail "switch not back"
+
+echo "1c. server instructions name only the connection's tools"
+init() { curl -s -X POST $B/mcp-connector -H "Authorization: Bearer $1" -d '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18"}}'; }
+r=$(init $FREESCOUT_SANDBOX_AGENT_TOKEN)
+echo "$r" | grep -qE "send_reply|delete_conversation|save_new_conversation_draft|send_new_conversation" && fail "read-only connection told about write tools: $(echo "$r" | grep -oE '(send_reply|delete_conversation|save_new_conversation_draft)' | head -3 | tr '\n' ' ')" || ok "read only: no sending, new conversation or delete lines"
+r=$(init $FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN)
+echo "$r" | grep -q "delete_conversation" && echo "$r" | grep -q "save_new_conversation_draft" && ! echo "$r" | grep -qE "send_reply|send_new_conversation" && ok "changes: delete and new-conversation drafts, nothing on sending" || fail "write connection instructions"
+r=$(init $FREESCOUT_SANDBOX_AGENT_SEND_TOKEN)
+echo "$r" | grep -q "send_reply" && echo "$r" | grep -q "send_new_conversation when the user asked to send" && echo "$r" | grep -q "delete_conversation" && ok "sending: every line" || fail "send connection instructions"
+
 echo "2. profile page and personal tokens"
 p=$(curl -s -b $JG $B/users/$AGENT/mcp-connector)
 echo "$p" | grep -q "Connect an AI assistant" && echo "$p" | grep -q "MCP Connector" && ok "agent's own page" || fail "own page"

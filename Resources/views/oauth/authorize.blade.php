@@ -42,7 +42,7 @@
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" name="scopes[]" value="write" @if (in_array('write', $requested)) checked @endif>
-                                    {{ __('Add notes, save drafts, and change the status and assignee of conversations. Nothing is emailed to customers.') }}
+                                    {{ __('Add notes, save reply drafts and new conversations as drafts, change the status and assignee of conversations, and delete conversations (they can be restored from the Deleted folder). Nothing is emailed to customers.') }}
                                 </label>
                             </div>
                         @endif
@@ -51,7 +51,7 @@
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" name="scopes[]" value="send" @if (in_array('send', $requested)) checked @endif>
-                                    <strong>{{ __('Send emails to customers on your behalf.') }}</strong>
+                                    <strong>{{ __('Send emails to customers on your behalf: replies, and new conversations.') }}</strong>
                                 </label>
                             </div>
                         @endif

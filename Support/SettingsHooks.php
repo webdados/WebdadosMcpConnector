@@ -38,8 +38,11 @@ class SettingsHooks
                 Settings::OPTION_PREFIX.'enabled'         => ['default' => true],
                 Settings::OPTION_PREFIX.'writes_enabled'  => ['default' => false],
                 Settings::OPTION_PREFIX.'allowed_origins' => [],
-                Settings::OPTION_PREFIX.'order_addresses' => ['default' => false],
             ];
+            // Only shown with the WooCommerce module active.
+            if (\Modules\WebdadosMcpConnector\Integrations\WooCommerce::active()) {
+                $params['settings'][Settings::OPTION_PREFIX.'order_addresses'] = ['default' => false];
+            }
 
             return $params;
         }, 20, 2);
@@ -48,8 +51,13 @@ class SettingsHooks
             if ($section != self::SECTION) {
                 return $settings;
             }
-            foreach (['enabled', 'writes_enabled', 'allowed_origins', 'order_addresses'] as $key) {
+            foreach (['enabled', 'writes_enabled', 'allowed_origins'] as $key) {
                 $settings[Settings::OPTION_PREFIX.$key] = Settings::get($key);
+            }
+            // The list FreeScout saves from: without the WooCommerce module the switch is not on
+            // the page, so it is left out and its stored value is kept.
+            if (\Modules\WebdadosMcpConnector\Integrations\WooCommerce::active()) {
+                $settings[Settings::OPTION_PREFIX.'order_addresses'] = Settings::get('order_addresses');
             }
 
             return $settings;

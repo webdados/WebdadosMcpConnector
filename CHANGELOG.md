@@ -7,6 +7,7 @@
 * When updating a draft, the assistant can change one passage or add text at the end, leaving the rest as it is, and it no longer removes formatting added in FreeScout without saying so: it asks first
 * New setting, off by default: an administrator can let the assistant read the billing and shipping addresses, phone numbers and emails of WooCommerce orders. The settings page warns that this sends customers' personal data to the AI assistant of everyone who connects
 * ChatGPT can connect with its own sign-in, with no registration step, as Claude does
+* The sign-in page and the settings page now say that allowing changes also lets the assistant delete conversations and start new ones, and that sending includes new conversations
 * Updating a draft no longer clears the CC and BCC added to it in FreeScout. The assistant can also set the CC and BCC of drafts and replies when you ask it to
 
 ## 0.3 - 2026-12-01

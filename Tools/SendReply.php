@@ -36,8 +36,10 @@ class SendReply extends SendTool
     {
         $properties = static::conversationProperties() + [
             'text'                  => ['type' => 'string', 'maxLength' => 50000],
-            'acknowledge_scheduled' => ['type' => 'boolean', 'description' => 'Only after the user chose to go ahead although a scheduled reply is waiting.'],
         ] + SaveDraft::recipientProperties();
+        if (SendLater::active()) {
+            $properties['acknowledge_scheduled'] = ['type' => 'boolean', 'description' => 'Only after the user chose to go ahead although a scheduled reply is waiting.'];
+        }
         if (SendLater::supportsActions()) {
             $properties['send_at'] = ['type' => 'string', 'pattern' => '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$', 'description' => 'Schedule instead of sending now: YYYY-MM-DD HH:MM in the user\'s time zone (Send Later).'];
         }

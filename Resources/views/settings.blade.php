@@ -51,10 +51,11 @@
                     </div>
                 </div>
             </div>
-            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts, change the status and assignee of conversations, and send replies to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
+            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts and new conversation drafts, change the status and assignee of conversations, delete conversations (they can be restored from the Deleted folder), and send replies and new emails to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
         </div>
     </div>
 
+    @if (\Modules\WebdadosMcpConnector\Integrations\WooCommerce::active())
     <div class="form-group">
         <label for="mcp_order_addresses" class="col-sm-2 control-label">{{ __('Customer addresses in orders') }}</label>
         <div class="col-sm-6">
@@ -66,10 +67,11 @@
                     </div>
                 </div>
             </div>
-            <p class="form-help">{{ __('With the WooCommerce module: adds the billing and shipping details of each order (name, company, address, postcode, city, country, phone and email) to the orders assistants read.') }}</p>
+            <p class="form-help">{{ __('Adds the billing and shipping details of each order (name, company, address, postcode, city, country, phone and email) to the orders assistants read.') }}</p>
             <p class="form-help text-warning">{{ __('Turning this on sends your customers\' personal data (PII) to the AI assistant of every person who connects to this MCP connector.') }}</p>
         </div>
     </div>
+    @endif
 
     <div class="form-group">
         <label for="mcp_origins" class="col-sm-2 control-label">{{ __('Allowed web apps') }}</label>
