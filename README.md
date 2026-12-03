@@ -15,7 +15,7 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 - `get_customer`: a customer and their latest conversations.
 - `get_attachment`: one attachment. Images (up to 5 MB) come back as an image, text files as text (the first 200 KB), any other file as its name, type and size.
 - `list_users`: the agents who can be assigned in a mailbox.
-- With the WooCommerce module: `get_customer_orders`, the customer's recent orders, as in the sidebar.
+- With the WooCommerce module: `get_customer_orders`, the customer's recent orders, as in the sidebar. Addresses and phone numbers only when an administrator turns on **Customer addresses in orders**.
 - With the Saved Replies module: `list_saved_replies` and `get_saved_reply`, and the mailbox's default template in `get_conversation`.
 - With the Send Later module: scheduled replies are shown as scheduled, with their date, not as sent.
 - With Better Mailbox Archive: hidden mailboxes are left out, and archived ones refuse changes, as in FreeScout.
@@ -73,6 +73,7 @@ If FreeScout is installed with its app folder as the web root, the module writes
 
 - **Enabled**: when off, the connector's addresses answer "not found" and no assistant can connect or use it.
 - **Allow changes and sending**: lets assistants add notes, save reply drafts, change status and assignee, and send replies to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send: someone who wants "the assistant drafts, I send" simply does not allow sending. Each email is sent only when the person tells the assistant to send it.
+- **Customer addresses in orders**: with the WooCommerce module, adds each order's billing and shipping details (name, company, address, postcode, city, country, phone and email) to `get_customer_orders`. Off by default: turning it on sends customers' personal data (PII) to the AI assistant of every person who connects to the connector.
 - **Allowed web apps**: browser addresses allowed to call the connector. Desktop apps, and assistants that connect from their own servers, do not need to be listed.
 
 **Profile > MCP Connector** (each user): how to connect, the apps you connected (with Disconnect), and personal tokens for tools that cannot sign in and send a fixed header instead. A token is shown once, when created. Administrators can see and disconnect anyone's apps and tokens, but cannot create tokens for others.

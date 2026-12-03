@@ -17,6 +17,8 @@ setting() { php_app "echo (int) Modules\WebdadosMcpConnector\Support\Settings::g
 echo "1. settings section"
 p=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector)
 echo "$p" | grep -q "$B/mcp-connector" && echo "$p" | grep -q 'id="mcp_writes"' && ok "renders with the connector URL and switches" || fail "settings page"
+echo "$p" | grep -q 'id="mcp_order_addresses"' && echo "$p" | grep -q "personal data (PII) to the AI assistant of every person who connects" && ok "customer addresses switch, with the PII warning" || fail "addresses switch or warning missing"
+[ "$(setting order_addresses)" = 0 ] && ok "customer addresses off by default" || fail "customer addresses on by default"
 t=$(echo "$p" | csrf)
 curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
 [ "$(setting writes_enabled)" = 0 ] && [ "$(setting enabled)" = 1 ] && ok "unticked writes saved as off, enabled kept on" || fail "writes $(setting writes_enabled) enabled $(setting enabled)"
@@ -24,6 +26,13 @@ t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
 curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
 https://claude.com"
 [ "$(setting writes_enabled)" = 1 ] && ok "writes switched back on" || fail "writes not on"
+t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.order_addresses]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
+[ "$(setting order_addresses)" = 1 ] && ok "customer addresses switched on" || fail "customer addresses not saved"
+t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
+https://claude.com"
+[ "$(setting order_addresses)" = 0 ] && ok "customer addresses unticked: off again" || fail "customer addresses still on"
 code=$(curl -s -b $JG -o /dev/null -w '%{http_code}' $B/app-settings/webdadosmcpconnector); [ "$code" != 200 ] && ok "agent cannot open the settings section ($code)" || fail "agent opened settings"
 
 echo "2. profile page and personal tokens"

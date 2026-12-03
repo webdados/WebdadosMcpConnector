@@ -49,7 +49,10 @@ class WooCommerce extends Tool
     public function description()
     {
         return 'The customer\'s latest orders in the WooCommerce store linked to the mailbox, as shown in the conversation sidebar. '
-            .'Give a conversation (id or number), or customer_email with mailbox_id. Results are cached for an hour; refresh asks the store again.';
+            .'Give a conversation (id or number), or customer_email with mailbox_id. Results are cached for an hour; refresh asks the store again.'
+            .(\Modules\WebdadosMcpConnector\Support\Settings::orderAddressesEnabled()
+                ? ' Each order includes its billing and shipping details (name, address, phone, email).'
+                : ' Addresses and phone numbers are not included.');
     }
 
     public function inputSchema()
@@ -208,6 +211,27 @@ class WooCommerce extends Tool
             'items'                => $items,
             'customer_note'        => (string) ($order['customer_note'] ?? ''),
             'admin_url'            => $base.$admin_path.'/post.php?post='.(int) ($order['id'] ?? 0).'&action=edit',
-        ];
+        ] + (\Modules\WebdadosMcpConnector\Support\Settings::orderAddressesEnabled() ? [
+            'billing'  => self::presentAddress($order['billing'] ?? []),
+            'shipping' => self::presentAddress($order['shipping'] ?? []),
+        ] : []);
+    }
+
+    /**
+     * Name, company, address, phone and email of a billing or shipping block, without empty
+     * fields. Only with the "Customer addresses in orders" setting on: personal data.
+     */
+    protected static function presentAddress($address)
+    {
+        $address = is_array($address) ? $address : [];
+        $name = trim(($address['first_name'] ?? '').' '.($address['last_name'] ?? ''));
+        $result = ['name' => $name];
+        foreach (['company', 'address_1', 'address_2', 'postcode', 'city', 'state', 'country', 'phone', 'email'] as $field) {
+            $result[$field] = trim((string) ($address[$field] ?? ''));
+        }
+
+        return array_filter($result, function ($value) {
+            return $value !== '';
+        });
     }
 }

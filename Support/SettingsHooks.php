@@ -38,6 +38,7 @@ class SettingsHooks
                 Settings::OPTION_PREFIX.'enabled'         => ['default' => true],
                 Settings::OPTION_PREFIX.'writes_enabled'  => ['default' => false],
                 Settings::OPTION_PREFIX.'allowed_origins' => [],
+                Settings::OPTION_PREFIX.'order_addresses' => ['default' => false],
             ];
 
             return $params;
@@ -47,7 +48,7 @@ class SettingsHooks
             if ($section != self::SECTION) {
                 return $settings;
             }
-            foreach (['enabled', 'writes_enabled', 'allowed_origins'] as $key) {
+            foreach (['enabled', 'writes_enabled', 'allowed_origins', 'order_addresses'] as $key) {
                 $settings[Settings::OPTION_PREFIX.$key] = Settings::get($key);
             }
 

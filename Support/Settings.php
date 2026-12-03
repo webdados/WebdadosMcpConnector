@@ -17,6 +17,9 @@ class Settings
         'enabled'         => true,
         'writes_enabled'  => false,
         'allowed_origins' => "https://claude.ai\nhttps://claude.com",
+        // Customers' addresses and phone numbers in get_customer_orders: personal data, off
+        // until an administrator turns it on.
+        'order_addresses' => false,
     ];
 
     public static function get($key)
@@ -46,6 +49,14 @@ class Settings
     public static function sendingEnabled()
     {
         return self::writesEnabled();
+    }
+
+    /**
+     * Whether get_customer_orders includes each order's billing and shipping details.
+     */
+    public static function orderAddressesEnabled()
+    {
+        return (bool) self::get('order_addresses');
     }
 
     /**

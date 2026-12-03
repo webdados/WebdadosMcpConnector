@@ -56,6 +56,22 @@
     </div>
 
     <div class="form-group">
+        <label for="mcp_order_addresses" class="col-sm-2 control-label">{{ __('Customer addresses in orders') }}</label>
+        <div class="col-sm-6">
+            <div class="controls">
+                <div class="onoffswitch-wrap">
+                    <div class="onoffswitch">
+                        <input type="checkbox" name="settings[{{ $prefix }}order_addresses]" value="1" id="mcp_order_addresses" class="onoffswitch-checkbox" @if ($settings[$prefix.'order_addresses']) checked @endif>
+                        <label class="onoffswitch-label" for="mcp_order_addresses"></label>
+                    </div>
+                </div>
+            </div>
+            <p class="form-help">{{ __('With the WooCommerce module: adds the billing and shipping details of each order (name, company, address, postcode, city, country, phone and email) to the orders assistants read.') }}</p>
+            <p class="form-help text-warning">{{ __('Turning this on sends your customers\' personal data (PII) to the AI assistant of every person who connects to this MCP connector.') }}</p>
+        </div>
+    </div>
+
+    <div class="form-group">
         <label for="mcp_origins" class="col-sm-2 control-label">{{ __('Allowed web apps') }}</label>
         <div class="col-sm-6">
             <textarea id="mcp_origins" name="settings[{{ $prefix }}allowed_origins]" class="form-control input-sized-lg" rows="3">{{ $settings[$prefix.'allowed_origins'] }}</textarea>

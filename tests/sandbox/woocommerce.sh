@@ -33,6 +33,25 @@ assert o[1]['admin_url']=='https://store.invalid/wp-admin/post.php?post=101&acti
 assert o[1]['shipping_methods']==['CTT Expresso'] and o[1]['items'][0]['name']=='Glass board 90x60'
 assert 'billing' not in o[1] and 'meta_data' not in o[1] and 'content_notice' in d" && ok "newest first, admin link, items, no address/phone/meta" || fail "$(echo "$r" | head -c 400)"
 
+echo "3b. addresses and phones only with the setting on (#9)"
+php_app "Cache::put('wc_orders_${SUPPORT}_ana.silva@example.com', [
+  ['id' => 101, 'number' => '1001', 'status' => 'completed', 'date_created' => '2026-10-01T10:00:00', 'total' => '49.90', 'currency' => 'EUR',
+   'billing' => ['first_name' => 'Ana', 'last_name' => 'Silva', 'company' => '', 'address_1' => 'Rua Direita 1', 'address_2' => '', 'city' => 'Lisboa', 'state' => '', 'postcode' => '1100-001', 'country' => 'PT', 'email' => 'ana.silva@example.com', 'phone' => '910000000'],
+   'shipping' => ['first_name' => 'Ana', 'last_name' => 'Silva', 'company' => 'Loja Ana', 'address_1' => 'Rua Torta 2', 'city' => 'Porto', 'postcode' => '4000-001', 'country' => 'PT', 'phone' => ''],
+   'meta_data' => [['key' => 'secret', 'value' => 'x']]]
+], now()->addMinutes(60));"
+tools | grep -q "Addresses and phone numbers are not included" && ok "description says addresses are left out" || fail "description"
+php_app "\Option::set('webdadosmcpconnector.order_addresses', true);"
+r=$($T admin get_customer_orders "{\"id\":$C}")
+echo "$r" | python3 -c "
+import json,sys; o=json.load(sys.stdin)['orders'][0]
+assert o['billing']=={'name': 'Ana Silva', 'address_1': 'Rua Direita 1', 'postcode': '1100-001', 'city': 'Lisboa', 'country': 'PT', 'phone': '910000000', 'email': 'ana.silva@example.com'}, o['billing']
+assert o['shipping']=={'name': 'Ana Silva', 'company': 'Loja Ana', 'address_1': 'Rua Torta 2', 'postcode': '4000-001', 'city': 'Porto', 'country': 'PT'}, o['shipping']
+assert 'meta_data' not in o" && ok "setting on: billing and shipping, empty fields left out, still no meta" || fail "$(echo "$r" | head -c 500)"
+tools | grep -q "includes its billing and shipping details" && ok "description says they are included" || fail "description with the setting on"
+php_app "\Option::set('webdadosmcpconnector.order_addresses', false);"
+$T admin get_customer_orders "{\"id\":$C}" | grep -q '"billing"' && fail "billing with the setting off" || ok "setting off again: no addresses"
+
 echo "4. refresh against a store that does not answer"
 r=$($T admin get_customer_orders "{\"id\":$C,\"refresh\":true}")
 echo "$r" | grep -q "did not answer" && ok "error reported" || fail "$(echo "$r" | head -c 300)"
