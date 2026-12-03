@@ -17,6 +17,8 @@ q "delete from webdadosmcpconnector_oauth_clients where client_id like 'https://
 php_app "\Option::set('mcptesthooks.cimd', json_encode([
   '${FAKE}wrong-id' => json_encode(['client_id' => 'https://example.com/other', 'redirect_uris' => ['https://example.com/cb']]),
   '${FAKE}secret'   => json_encode(['client_id' => '${FAKE}secret', 'redirect_uris' => ['https://example.com/cb'], 'token_endpoint_auth_method' => 'client_secret_basic']),
+  '${FAKE}chatgpt'  => json_encode(['client_id' => '${FAKE}chatgpt', 'redirect_uris' => ['https://example.com/cb'], 'token_endpoint_auth_method' => 'private_key_jwt', 'token_endpoint_auth_methods_supported' => ['none', 'private_key_jwt']]),
+  '${FAKE}no-public' => json_encode(['client_id' => '${FAKE}no-public', 'redirect_uris' => ['https://example.com/cb'], 'token_endpoint_auth_methods_supported' => ['private_key_jwt']]),
   '${FAKE}http-cb'  => json_encode(['client_id' => '${FAKE}http-cb', 'redirect_uris' => ['http://example.com/cb']]),
   '${FAKE}ok'       => json_encode(['client_id' => '${FAKE}ok', 'client_name' => '<b>Test</b> app', 'redirect_uris' => ['https://example.com/cb']]),
 ]));"
@@ -49,6 +51,7 @@ refused() { curl -s -c $J -b $J "$B/oauth/mcp-connector/authorize?$(authq "$1" "
 refused $CLAUDE https://evil.example/cb "redirect address does not match" "redirect not in the document"
 refused ${FAKE}wrong-id https://example.com/cb "its client_id is not its own address" "document for another client_id"
 refused ${FAKE}secret https://example.com/cb "only public apps" "app with a secret"
+refused ${FAKE}no-public https://example.com/cb "only public apps" "app without public authentication"
 refused ${FAKE}http-cb http://example.com/cb "must be https" "http redirect"
 refused https://example.com https://example.com/cb "not a valid metadata document address" "no path"
 refused "https://example.com/a/../b" https://example.com/cb "not a valid metadata document address" "dot segments"
@@ -57,6 +60,8 @@ refused https://github.com/freescout-help-desk/freescout/raw/dist/README.md http
 refused https://raw.githubusercontent.com/freescout-help-desk/freescout/dist/README.md https://example.com/cb "larger than 5120 bytes" "documents over 5 KB"
 page=$(curl -s -c $J -b $J "$B/oauth/mcp-connector/authorize?$(authq ${FAKE}ok https://example.com/cb)")
 echo "$page" | grep -q "Connect Test app to FreeScout" && ok "HTML stripped from the name" || fail "name"
+page=$(curl -s -c $J -b $J "$B/oauth/mcp-connector/authorize?$(authq ${FAKE}chatgpt https://example.com/cb)")
+echo "$page" | grep -q "Connect example.com to FreeScout" && ok "ChatGPT-style metadata accepts public authentication" || fail "ChatGPT-style metadata"
 
 echo "4. registration still works"
 curl -s -X POST $B/oauth/mcp-connector/register -H 'Content-Type: application/json' -d '{"client_name":"DCR","redirect_uris":["https://example.com/cb"]}' | grep -q wmcpc_ && ok "dynamic registration" || fail "DCR"

@@ -181,7 +181,11 @@ class ClientMetadata
             throw $fail('its client_id is not its own address');
         }
         $method = $document['token_endpoint_auth_method'] ?? 'none';
-        if ($method !== 'none' || isset($document['client_secret']) || isset($document['client_secret_expires_at'])) {
+        $methods = $document['token_endpoint_auth_methods_supported'] ?? null;
+        $supports_public = array_key_exists('token_endpoint_auth_methods_supported', $document)
+            ? is_array($methods) && in_array('none', $methods, true)
+            : $method === 'none';
+        if (!$supports_public || isset($document['client_secret']) || isset($document['client_secret_expires_at'])) {
             throw $fail('only public apps (token_endpoint_auth_method "none") are supported');
         }
         $uris = $document['redirect_uris'] ?? null;
