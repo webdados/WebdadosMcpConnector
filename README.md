@@ -25,15 +25,17 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 - `change_status` and `assign`: one or more conversations at a time.
 - `delete_conversation`: moves one or more conversations to the mailbox's Deleted folder, as FreeScout's Delete does, so they can be restored there. Needs FreeScout's permission to delete conversations, and `confirm_delete: true` on every call. Deleting forever is not offered.
 - `add_note`: internal notes, never emailed.
-- `save_draft` and `discard_draft`: reply drafts, never sent; a person reviews and sends them in FreeScout.
-- `save_new_conversation_draft`: starts a new email conversation with a customer from a mailbox, saved as a draft in its Drafts folder and never sent; a person reviews and sends it in FreeScout. Called again with its `id`, it updates the draft.
+- `save_draft` and `discard_draft`: reply drafts, never sent; a person reviews and sends them in FreeScout. Updating a draft keeps its own recipients, including any changed in FreeScout, unless new `cc` or `bcc` are given.
+- `save_new_conversation_draft`: starts a new email conversation with a customer from a mailbox, saved as a draft in its Drafts folder and never sent; a person reviews and sends it in FreeScout. Called again with its `id`, it updates the draft, keeping whatever it is not given.
 
 **Send** (when an administrator allows changes and sending, the person allows sending when connecting, and the assistant is told to send each email):
 
-- `send_reply`: email a reply to the conversation's customer, with its CC and BCC.
+- `send_reply`: email a reply to the conversation's customer, with its CC and BCC, or the `cc` and `bcc` given.
 - `send_draft`: send one of your saved drafts exactly as it is, including edits made in FreeScout.
 - `send_new_conversation`: start a new email conversation with a customer from a mailbox and send it, from the mailbox's address and with its signature; or send a draft saved with `save_new_conversation_draft` exactly as it is.
 - With the Send Later module (1.0.26 or newer): `send_at` on all three to schedule, `cancel_scheduled_reply` and `send_scheduled_now`. When a conversation already has a scheduled reply, the assistant is warned and has to ask you first, because Send Later sends every scheduled reply in a conversation as soon as any reply goes out.
+
+**Formatting.** Replies, notes, drafts and new conversations are written in Markdown (bold, italic, links, bulleted and numbered lists, lines and empty lines) and stored as the HTML FreeScout's reply editor writes, so they open and save in the editor as if typed there. Links only allow http, https and mailto, and HTML in the text stays text. `get_conversation` returns replies, notes and drafts written in FreeScout as Markdown too. A draft can be updated whole from its Markdown, or partly with `edits` (replace one passage) and `append`, which leave the rest of it untouched. An update that would remove formatting the draft has, such as bold added or underline in FreeScout, is refused with the reason, unless the user agrees to lose it.
 
 Replies and new conversations get the status and assignee the editor would give them, from the mailbox's settings. The same text sent twice within ten minutes is refused, and so is the same new conversation (recipient, subject and text).
 

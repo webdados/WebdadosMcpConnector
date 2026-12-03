@@ -25,18 +25,20 @@ class NewConversation
             'cc'         => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 20],
             'bcc'        => ['type' => 'array', 'items' => ['type' => 'string'], 'maxItems' => 20],
             'subject'    => ['type' => 'string', 'maxLength' => 998],
-            'text'       => ['type' => 'string', 'maxLength' => 50000, 'description' => 'Plain text; blank lines separate paragraphs. No closing or signature: FreeScout adds the mailbox signature.'],
+            'text'       => ['type' => 'string', 'maxLength' => 50000, 'description' => DraftBody::MARKDOWN.' No closing or signature: FreeScout adds the mailbox signature.'],
         ];
     }
 
     /**
      * Checks the fields and returns them cleaned up.
      *
+     * @param string|null $current The body of the draft being updated, or null for a new one.
+     *
      * @return array to (string), cc, bcc (string[]), subject, body (HTML), length
      *
      * @throws ToolError
      */
-    public static function fields(array $args)
+    public static function fields(array $args, $current = null)
     {
         $to = trim((string) ($args['to'] ?? ''));
         if ($to === '' || strpos($to, ',') !== false || strpos($to, ';') !== false || !filter_var($to, FILTER_VALIDATE_EMAIL)) {
@@ -46,25 +48,24 @@ class NewConversation
         if ($subject === '') {
             throw new ToolError('The subject is empty.');
         }
-        $text = (string) ($args['text'] ?? '');
-        if (trim($text) === '') {
-            throw new ToolError('The text is empty.');
-        }
+        list($body, $length) = DraftBody::compose($current, $args);
 
         return [
             'to'      => mb_strtolower($to),
             'cc'      => self::addresses($args['cc'] ?? [], 'cc'),
             'bcc'     => self::addresses($args['bcc'] ?? [], 'bcc'),
             'subject' => $subject,
-            'body'    => CoreAjax::textToHtml($text),
-            'length'  => mb_strlen($text),
+            'body'    => $body,
+            'length'  => $length,
         ];
     }
 
     /**
+     * Checked, lower-cased and de-duplicated email addresses.
+     *
      * @throws ToolError
      */
-    protected static function addresses(array $list, $field)
+    public static function addresses(array $list, $field)
     {
         $clean = [];
         foreach ($list as $address) {

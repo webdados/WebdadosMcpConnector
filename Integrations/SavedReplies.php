@@ -70,7 +70,7 @@ class SavedReplies
 
     /**
      * Text of a saved reply for a conversation: variables filled in as the editor does, then
-     * plain text.
+     * Markdown, the format the draft and reply tools take.
      */
     public static function text($saved_reply, Mailbox $mailbox, ?Conversation $conversation = null, ?User $user = null)
     {
@@ -82,7 +82,7 @@ class SavedReplies
         ], true);
         $html = \Helper::purifyHtml(\Helper::stripDangerousTags($html));
 
-        return trim(\Helper::htmlToText($html));
+        return \Modules\WebdadosMcpConnector\Support\Formatting::toMarkdown($html);
     }
 
     /**

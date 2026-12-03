@@ -174,6 +174,25 @@ class Present
             $result['text'] = $text;
         }
 
+        // Replies, notes and drafts written in FreeScout's editor, with their formatting as
+        // Markdown: always for drafts, which are updated from it, otherwise when they have any.
+        if (in_array($thread->type, [Thread::TYPE_MESSAGE, Thread::TYPE_NOTE]) && $thread->created_by_user_id) {
+            $formatted = Formatting::inspect((string) $thread->body);
+            if ($thread->state == Thread::STATE_DRAFT || $formatted['formatted'] || $formatted['omits']) {
+                $markdown = $formatted['markdown'];
+                if ($max_chars && mb_strlen($markdown) > $max_chars) {
+                    $result['markdown'] = mb_substr($markdown, 0, $max_chars);
+                    $result['markdown_truncated'] = true;
+                } else {
+                    $result['markdown'] = $markdown;
+                }
+                if ($formatted['omits']) {
+                    // Formatting Markdown cannot show: rewriting a draft from its Markdown would lose it.
+                    $result['markdown_omits'] = $formatted['omits'];
+                }
+            }
+        }
+
         if ($thread->has_attachments) {
             $result['attachments'] = [];
             foreach ($thread->attachments as $attachment) {

@@ -9,6 +9,9 @@ use Modules\WebdadosMcpConnector\Mcp\SendTool;
 use Modules\WebdadosMcpConnector\Mcp\ToolError;
 use Modules\WebdadosMcpConnector\Support\Access;
 use Modules\WebdadosMcpConnector\Support\CoreAjax;
+use Modules\WebdadosMcpConnector\Support\DraftBody;
+use Modules\WebdadosMcpConnector\Support\Formatting;
+use Modules\WebdadosMcpConnector\Support\NewConversation;
 use Modules\WebdadosMcpConnector\Support\ReplyDefaults;
 
 class SendReply extends SendTool
@@ -25,8 +28,8 @@ class SendReply extends SendTool
 
     public function description()
     {
-        return 'Email a reply to the conversation\'s customer, with the conversation\'s CC and BCC, as the reply editor does. '
-            .'Status and assignee follow the mailbox\'s settings. Prefer save_draft unless the user asked to send. Plain text; blank lines separate paragraphs.';
+        return 'Email a reply to the conversation\'s customer, with the conversation\'s CC and BCC unless you give cc or bcc, as the reply editor does. '
+            .'Status and assignee follow the mailbox\'s settings. Prefer save_draft unless the user asked to send. "text" is '.DraftBody::MARKDOWN;
     }
 
     public function inputSchema()
@@ -34,7 +37,7 @@ class SendReply extends SendTool
         $properties = static::conversationProperties() + [
             'text'                  => ['type' => 'string', 'maxLength' => 50000],
             'acknowledge_scheduled' => ['type' => 'boolean', 'description' => 'Only after the user chose to go ahead although a scheduled reply is waiting.'],
-        ];
+        ] + SaveDraft::recipientProperties();
         if (SendLater::supportsActions()) {
             $properties['send_at'] = ['type' => 'string', 'pattern' => '^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$', 'description' => 'Schedule instead of sending now: YYYY-MM-DD HH:MM in the user\'s time zone (Send Later).'];
         }
@@ -58,7 +61,9 @@ class SendReply extends SendTool
         if ($conversation->isDraft()) {
             throw new ToolError('This conversation is an unsent new-conversation draft itself: send it with send_new_conversation and its id.');
         }
-        $body = CoreAjax::textToHtml($args['text']);
+        $body = Formatting::toHtml($args['text']);
+        $cc = array_key_exists('cc', $args) ? NewConversation::addresses($args['cc'], 'cc') : $conversation->getCcArray();
+        $bcc = array_key_exists('bcc', $args) ? NewConversation::addresses($args['bcc'], 'bcc') : $conversation->getBccArray();
 
         $this->assertWriteAllowed($context, $conversation, ['length' => mb_strlen($args['text'])]);
         $this->assertNotRepeat($context, $conversation, $body);
@@ -70,8 +75,8 @@ class SendReply extends SendTool
             'type'            => $conversation->type,
             'body'            => $body,
             'to'              => $conversation->customer_email,
-            'cc'              => $conversation->getCcArray(),
-            'bcc'             => $conversation->getBccArray(),
+            'cc'              => $cc,
+            'bcc'             => $bcc,
             'status'          => ReplyDefaults::status($conversation),
             'user_id'         => ReplyDefaults::assignee($conversation, $user),
         ];
@@ -123,8 +128,10 @@ class SendReply extends SendTool
             'ok'        => true,
             'message'   => $message,
             'thread_id' => $thread ? $thread->id : null,
-            'to'        => [$conversation->customer_email],
-            'cc'        => $conversation->getCcArray(),
+            // What the reply was sent to, as saved on it.
+            'to'        => $thread ? $thread->getToArray() : [$params['to']],
+            'cc'        => $thread ? $thread->getCcArray() : $params['cc'],
+            'bcc'       => $thread ? $thread->getBccArray() : $params['bcc'],
             'id'        => $conversation->id,
             'number'    => (int) $conversation->number,
             'url'       => $conversation->url(),

@@ -8,6 +8,8 @@ use Modules\WebdadosMcpConnector\Mcp\ToolError;
 use Modules\WebdadosMcpConnector\Mcp\WriteTool;
 use Modules\WebdadosMcpConnector\Support\Access;
 use Modules\WebdadosMcpConnector\Support\CoreAjax;
+use Modules\WebdadosMcpConnector\Support\DraftBody;
+use Modules\WebdadosMcpConnector\Support\Formatting;
 
 class AddNote extends WriteTool
 {
@@ -23,7 +25,7 @@ class AddNote extends WriteTool
 
     public function description()
     {
-        return 'Add an internal note to a conversation. Notes are seen by the team only and are never emailed to the customer. Plain text; blank lines separate paragraphs.';
+        return 'Add an internal note to a conversation. Notes are seen by the team only and are never emailed to the customer. "text" is '.DraftBody::MARKDOWN;
     }
 
     public function annotations()
@@ -58,7 +60,7 @@ class AddNote extends WriteTool
             'mailbox_id'      => $conversation->mailbox_id,
             'type'            => $conversation->type,
             'is_note'         => 1,
-            'body'            => CoreAjax::textToHtml($args['text']),
+            'body'            => Formatting::toHtml($args['text']),
             'status'          => $conversation->status,
             'user_id'         => $conversation->user_id ?: -1,
         ]);

@@ -22,7 +22,10 @@ class GetConversation extends Tool
     public function description()
     {
         return 'One conversation with its threads, oldest first: customer messages, agent replies, notes and events. '
-            .'Long conversations keep the newest threads; "threads_omitted" says how many older ones were left out.';
+            .'Long conversations keep the newest threads; "threads_omitted" says how many older ones were left out. '
+            .'Replies, notes and drafts written in FreeScout also have "markdown", with their bold, italic, links and lists (drafts always have it): '
+            .'update a draft from its markdown so formatting added in FreeScout is kept. "markdown_omits" lists formatting Markdown cannot show, '
+            .'which only "edits" and "append" keep when the draft is updated.';
     }
 
     public function inputSchema()

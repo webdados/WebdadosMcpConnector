@@ -21,7 +21,7 @@ class SavedRepliesGet extends Tool
 
     public function description()
     {
-        return 'The text of a saved reply. With a conversation (id or number), its variables (customer name and so on) are filled in for that conversation; otherwise give mailbox_id.';
+        return 'The text of a saved reply, as Markdown. With a conversation (id or number), its variables (customer name and so on) are filled in for that conversation; otherwise give mailbox_id.';
     }
 
     public function inputSchema()

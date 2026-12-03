@@ -8,6 +8,8 @@ use Modules\WebdadosMcpConnector\Mcp\ToolError;
 use Modules\WebdadosMcpConnector\Mcp\WriteTool;
 use Modules\WebdadosMcpConnector\Support\Access;
 use Modules\WebdadosMcpConnector\Support\CoreAjax;
+use Modules\WebdadosMcpConnector\Support\DraftBody;
+use Modules\WebdadosMcpConnector\Support\Formatting;
 use Modules\WebdadosMcpConnector\Support\NewConversation;
 
 /**
@@ -29,16 +31,16 @@ class SaveNewConversationDraft extends WriteTool
     public function description()
     {
         return 'Start a new email conversation with a customer from a mailbox, saved as a draft: nothing is sent. '
-            .'It appears in the mailbox\'s Drafts folder, where a person reviews and sends it. Give "id" (from an earlier call) to update your own draft instead of starting another. '
-            .'To answer a conversation that already exists, use save_draft instead.';
+            .'It appears in the mailbox\'s Drafts folder, where a person reviews and sends it. Give "id" (from an earlier call) to update your own draft instead of starting another: '
+            .'fields left out keep what the draft has now, including recipients and text changed in FreeScout. Update the text either whole, starting from the draft\'s "markdown" in get_conversation so formatting added in FreeScout is kept, '
+            .'or with "edits" and "append" to change only part of it. To answer a conversation that already exists, use save_draft instead.';
     }
 
     public function inputSchema()
     {
         return [
             'type'                 => 'object',
-            'properties'           => ['id' => ['type' => 'integer', 'description' => 'Your new-conversation draft to update.']] + NewConversation::properties(),
-            'required'             => ['to', 'subject', 'text'],
+            'properties'           => ['id' => ['type' => 'integer', 'description' => 'Your new-conversation draft to update.']] + NewConversation::properties() + DraftBody::updateProperties(),
             'additionalProperties' => false,
         ];
     }
@@ -46,7 +48,6 @@ class SaveNewConversationDraft extends WriteTool
     public function handle(Context $context, array $args)
     {
         $user = $context->user;
-        $fields = NewConversation::fields($args);
 
         $draft = null;
         if (!empty($args['id'])) {
@@ -55,7 +56,16 @@ class SaveNewConversationDraft extends WriteTool
             if (!empty($args['mailbox_id']) && (int) $args['mailbox_id'] !== (int) $mailbox->id) {
                 throw new ToolError('This draft is in another mailbox ('.$mailbox->id.'). Leave mailbox_id out, or start a new draft there.');
             }
+            // What is left out keeps the draft's own values, which may have been changed in FreeScout.
+            $to = $draft->getToArray();
+            $fields = NewConversation::fields($args + [
+                'to'      => $to ? $to[0] : '',
+                'cc'      => $draft->getCcArray(),
+                'bcc'     => $draft->getBccArray(),
+                'subject' => (string) $conversation->subject,
+            ], (string) $draft->body);
         } else {
+            $fields = NewConversation::fields($args);
             if (empty($args['mailbox_id'])) {
                 throw new ToolError('Give "mailbox_id" (list_mailboxes).');
             }
@@ -107,6 +117,7 @@ class SaveNewConversationDraft extends WriteTool
             'cc'       => $fields['cc'],
             'bcc'      => $fields['bcc'],
             'subject'  => $fields['subject'],
+            'markdown' => Formatting::toMarkdown($fields['body']),
             'url'      => $conversation->url(),
         ];
     }

@@ -51,19 +51,4 @@ class CoreAjax
     {
         return ($response['status'] ?? '') === 'success';
     }
-
-    /**
-     * Plain text from the model to the HTML FreeScout stores: escaped, blank lines start a new
-     * paragraph, single line breaks are kept.
-     */
-    public static function textToHtml($text)
-    {
-        $paragraphs = preg_split('/\n\s*\n/', str_replace(["\r\n", "\r"], "\n", trim((string) $text)));
-        $html = '';
-        foreach ($paragraphs as $paragraph) {
-            $html .= '<p>'.nl2br(htmlspecialchars($paragraph, ENT_QUOTES, 'UTF-8'), false).'</p>';
-        }
-
-        return $html;
-    }
 }
