@@ -28,6 +28,7 @@ echo "1. Connections list in the settings section"
 TOK=$(new_token "Conntest laptop"); new_app conntestfamily1
 p=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector)
 echo "$p" | grep -q "Connection Test" && echo "$p" | grep -q "Conntest laptop" && echo "$p" | grep -q "conntestfamily1" && ok "lists the user's token and app" || fail "list: $(echo "$p" | grep -c Conntest)"
+[ -n "$(php_app "echo Modules\WebdadosMcpConnector\Support\SettingsHooks::connectedApps(App\User::find($U))[0]['last_used'];")" ] && ok "an app whose access tokens are gone shows its last renewal, not Never" || fail "last used empty"
 TID=$(q "select id from webdadosmcpconnector_tokens where user_id=$U and name='Conntest laptop'")
 t=$(echo "$p" | csrf)
 loc=$(curl -s -b $JA -c $JA -o /dev/null -w '%{redirect_url}' -X POST $B/users/$U/mcp-connector --data-urlencode "_token=$t" --data-urlencode "action=revoke_token" --data-urlencode "token_id=$TID" --data-urlencode "back=settings")

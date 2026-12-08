@@ -119,7 +119,9 @@ class SettingsHooks
             }
             $client = \Modules\WebdadosMcpConnector\Entities\OAuthClient::where('client_id', $refresh->client_id)->first();
             $first = RefreshToken::where('family', $refresh->family)->min('created_at');
-            $last = Token::where('family', $refresh->family)->max('last_used_at');
+            // Access tokens are deleted a day after they expire, and their last use with them: the
+            // latest renewal of the sign-in (a refresh, or the sign-in itself) also counts as use.
+            $last = max((string) Token::where('family', $refresh->family)->max('last_used_at'), (string) RefreshToken::where('family', $refresh->family)->max('created_at')) ?: null;
             $apps[$refresh->family] = [
                 'user_id'    => (int) $refresh->user_id,
                 'family'     => $refresh->family,
