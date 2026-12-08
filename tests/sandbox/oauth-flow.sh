@@ -12,19 +12,11 @@ ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
 jget() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
 
 echo "1. 401 points to the metadata"
-# Before FreeScout has answered a discovery route itself, the plain path (also served as a static file).
-APP=${FREESCOUT_SANDBOX_APP:-$HOME/freescout-sandbox/app}
-(cd "$APP" && php artisan cache:forget webdadosmcpconnector_routed_discovery >/dev/null 2>&1 || php artisan tinker --execute="Cache::forget('webdadosmcpconnector_routed_discovery');" >/dev/null 2>&1)
 h=$(curl -s -D - -o /dev/null -X POST $B/mcp-connector)
-echo "$h" | grep -qi 'resource_metadata="'"$B"'/.well-known/oauth-protected-resource"' && ok "WWW-Authenticate before routed discovery: plain path" || fail "WWW-Authenticate: $h"
-plain=$(curl -s $B/.well-known/oauth-protected-resource)
-h=$(curl -s -D - -o /dev/null -X POST $B/mcp-connector)
-echo "$h" | grep -qi 'resource_metadata="'"$B"'/.well-known/oauth-protected-resource/mcp-connector"' && ok "WWW-Authenticate after routed discovery: connector path" || fail "WWW-Authenticate: $h"
+echo "$h" | grep -qi 'resource_metadata="'"$B"'/.well-known/oauth-protected-resource"' && ok "WWW-Authenticate" || fail "WWW-Authenticate: $h"
 
 echo "2. Discovery"
-prm=$(curl -s $B/.well-known/oauth-protected-resource/mcp-connector); as=$(echo "$prm" | jget "['authorization_servers'][0]")
-[ "$(echo "$prm" | jget "['resource']")" = "$B/mcp-connector" ] && ok "resource metadata names the endpoint" || fail "resource metadata: $prm"
-[ "$plain" = "$prm" ] && ok "plain path answers the same" || fail "plain path differs"
+prm=$(curl -s $B/.well-known/oauth-protected-resource); as=$(echo "$prm" | jget "['authorization_servers'][0]")
 meta=$(curl -s $as/.well-known/oauth-authorization-server)
 reg=$(echo "$meta" | jget "['registration_endpoint']"); authz=$(echo "$meta" | jget "['authorization_endpoint']"); tok=$(echo "$meta" | jget "['token_endpoint']"); rev=$(echo "$meta" | jget "['revocation_endpoint']")
 [ -n "$tok" ] && ok "metadata ($as)" || fail "metadata"

@@ -38,33 +38,12 @@ class OAuthServer
     }
 
     /**
-     * Cache key set while FreeScout itself answers the /.well-known discovery routes.
-     */
-    const ROUTED_DISCOVERY_KEY = 'webdadosmcpconnector_routed_discovery';
-
-    /**
      * Where the protected resource metadata lives. It sits under FreeScout's own URL so it also
      * works when FreeScout is installed in a subfolder; clients find it in WWW-Authenticate.
-     *
-     * Once FreeScout has answered a discovery route itself, the path names the connector's own
-     * endpoint (RFC 9728, section 3.1), so the document is this resource's alone. Until then, and
-     * where the documents are static files (see DiscoveryFiles), only the plain path is known to
-     * work. The plain path keeps answering in both cases, for clients that saved it.
      */
     public static function resourceMetadataUrl()
     {
-        $url = self::issuer().'/.well-known/oauth-protected-resource';
-
-        return \Cache::has(self::ROUTED_DISCOVERY_KEY) ? $url.'/mcp-connector' : $url;
-    }
-
-    /**
-     * Records that a discovery document was served by FreeScout's routes, not by a static file.
-     * Kept for 30 days and set again by the next discovery request after it expires.
-     */
-    public static function noteRoutedDiscovery()
-    {
-        \Cache::add(self::ROUTED_DISCOVERY_KEY, 1, 60 * 24 * 30);
+        return self::issuer().'/.well-known/oauth-protected-resource';
     }
 
     /**
