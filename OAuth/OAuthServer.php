@@ -38,12 +38,16 @@ class OAuthServer
     }
 
     /**
-     * Where the protected resource metadata lives. It sits under FreeScout's own URL so it also
-     * works when FreeScout is installed in a subfolder; clients find it in WWW-Authenticate.
+     * Where clients are told to read the protected resource metadata, in WWW-Authenticate
+     * (RFC 9728, section 5.1, allows any URL there). Under the connector's own path:
+     * - no other module answers on it, unlike the plain /.well-known path;
+     * - it has no ".well-known" in it, so FreeScout's root .htaccess, which keeps any such path
+     *   away from the application when the app folder is the web root, routes it like any page.
+     * The /.well-known paths keep answering for clients that look there first.
      */
     public static function resourceMetadataUrl()
     {
-        return self::issuer().'/.well-known/oauth-protected-resource';
+        return self::resource().'/oauth-protected-resource';
     }
 
     /**

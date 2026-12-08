@@ -13,10 +13,14 @@ jget() { python3 -c "import json,sys; print(json.load(sys.stdin)$1)"; }
 
 echo "1. 401 points to the metadata"
 h=$(curl -s -D - -o /dev/null -X POST $B/mcp-connector)
-echo "$h" | grep -qi 'resource_metadata="'"$B"'/.well-known/oauth-protected-resource"' && ok "WWW-Authenticate" || fail "WWW-Authenticate: $h"
+echo "$h" | grep -qi 'resource_metadata="'"$B"'/mcp-connector/oauth-protected-resource"' && ok "WWW-Authenticate" || fail "WWW-Authenticate: $h"
 
 echo "2. Discovery"
-prm=$(curl -s $B/.well-known/oauth-protected-resource); as=$(echo "$prm" | jget "['authorization_servers'][0]")
+prm=$(curl -s $B/mcp-connector/oauth-protected-resource); as=$(echo "$prm" | jget "['authorization_servers'][0]")
+[ "$(echo "$prm" | jget "['resource']")" = "$B/mcp-connector" ] && ok "resource metadata names the endpoint" || fail "resource metadata: $prm"
+for p in .well-known/oauth-protected-resource .well-known/oauth-protected-resource/mcp-connector; do
+  [ "$(curl -s $B/$p | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" = "$(echo "$prm" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" ] && ok "/$p answers the same" || fail "/$p differs"
+done
 meta=$(curl -s $as/.well-known/oauth-authorization-server)
 reg=$(echo "$meta" | jget "['registration_endpoint']"); authz=$(echo "$meta" | jget "['authorization_endpoint']"); tok=$(echo "$meta" | jget "['token_endpoint']"); rev=$(echo "$meta" | jget "['revocation_endpoint']")
 [ -n "$tok" ] && ok "metadata ($as)" || fail "metadata"

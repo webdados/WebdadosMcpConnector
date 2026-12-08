@@ -10,7 +10,9 @@ Route::group([
     Route::get('/mcp-connector', ['uses' => 'McpController@notAllowed']);
     Route::delete('/mcp-connector', ['uses' => 'McpController@notAllowed']);
 
-    // Protected resource metadata (RFC 9728): plain and path-suffixed forms.
+    // Protected resource metadata (RFC 9728): the address WWW-Authenticate gives, then the plain
+    // and path-suffixed /.well-known forms.
+    Route::get('/mcp-connector/oauth-protected-resource', 'OAuthController@resourceMetadata');
     Route::get('/.well-known/oauth-protected-resource', 'OAuthController@resourceMetadata');
     Route::get('/.well-known/oauth-protected-resource/mcp-connector', 'OAuthController@resourceMetadata');
     // Authorization server metadata (RFC 8414), and the OpenID-style name some clients try first.
@@ -21,7 +23,7 @@ Route::group([
     Route::post('/oauth/mcp-connector/token', 'OAuthController@token');
     Route::post('/oauth/mcp-connector/revoke', 'OAuthController@revoke');
 
-    foreach (['/mcp-connector', '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp-connector', '/.well-known/oauth-authorization-server', '/.well-known/openid-configuration', '/oauth/mcp-connector/register', '/oauth/mcp-connector/token', '/oauth/mcp-connector/revoke'] as $path) {
+    foreach (['/mcp-connector', '/mcp-connector/oauth-protected-resource', '/.well-known/oauth-protected-resource', '/.well-known/oauth-protected-resource/mcp-connector', '/.well-known/oauth-authorization-server', '/.well-known/openid-configuration', '/oauth/mcp-connector/register', '/oauth/mcp-connector/token', '/oauth/mcp-connector/revoke'] as $path) {
         Route::options($path, 'OAuthController@preflight');
     }
 });
