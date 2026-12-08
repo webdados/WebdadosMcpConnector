@@ -58,6 +58,15 @@ class McpTestHooksServiceProvider extends ServiceProvider
         \Eventy::addFilter('conversation.note_button.enabled', function ($enabled, $conversation) {
             return (int) $conversation->mailbox_id === (int) \Option::get('mcptesthooks.no_note_mailbox') ? false : $enabled;
         }, 20, 2);
+
+        // Leaves a mailbox out of FreeScout's Move window, as Better Mailbox Archive does for archived ones.
+        \Eventy::addFilter('conversations.move_conv.mailboxes', function ($mailboxes) {
+            $hidden = (int) \Option::get('mcptesthooks.no_move_mailbox');
+
+            return $hidden ? $mailboxes->filter(function ($mailbox) use ($hidden) {
+                return (int) $mailbox->id !== $hidden;
+            })->values() : $mailboxes;
+        }, 20, 1);
     }
 
     public function presentFilter($data)

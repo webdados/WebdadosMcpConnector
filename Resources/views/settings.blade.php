@@ -51,7 +51,7 @@
                     </div>
                 </div>
             </div>
-            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts and new conversation drafts, change the status and assignee of conversations, delete conversations (they can be restored from the Deleted folder), and send replies and new emails to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
+            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts and new conversation drafts, change the status and assignee of conversations, move conversations to another mailbox, merge conversations (a merge cannot be undone), delete conversations (they can be restored from the Deleted folder), and send replies and new emails to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
         </div>
     </div>
 

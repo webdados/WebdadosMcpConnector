@@ -42,7 +42,7 @@
                             <div class="checkbox">
                                 <label>
                                     <input type="checkbox" name="scopes[]" value="write" @if (in_array('write', $requested)) checked @endif>
-                                    {{ __('Add notes, save reply drafts and new conversations as drafts, change the status and assignee of conversations, and delete conversations (they can be restored from the Deleted folder). Nothing is emailed to customers.') }}
+                                    {{ __('Add notes, save reply drafts and new conversations as drafts, change the status and assignee of conversations, move them to another mailbox, merge them (a merge cannot be undone), and delete them (they can be restored from the Deleted folder). Nothing is emailed to customers.') }}
                                 </label>
                             </div>
                         @endif

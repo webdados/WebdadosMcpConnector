@@ -62,6 +62,9 @@ NC=$(echo "$r" | field id); NT=$(echo "$r" | field thread_id)
 [ "$(q "select concat(status,'/',ifnull(user_id,'-')) from conversations where id=$NC")" = "2/$AGENT" ] && ok "mailbox defaults: pending, assigned to the sender" || fail "conversation: $(q "select concat(status,'/',ifnull(user_id,'-')) from conversations where id=$NC")"
 [ "$(q "select count(*) from customers c join emails e on e.customer_id=c.id where e.email='joao.reis@example.com'")" = 1 ] && ok "customer created" || fail "no customer"
 j1=$(jobs); r=$($T agents send_new_conversation "{\"mailbox_id\":$SUPPORT,\"to\":\"joao.reis@example.com\",\"subject\":\"Your new license\",\"text\":\"Hi Joao,\n\nHere is your new license.\",\"confirm_send\":true}")
+echo "$r" | grep -q "repeated_call" && [ "$(jobs)" = "$j1" ] && ok "repeated call: first result back, not sent again" || fail "$r"
+$T agents send_reply "{\"id\":999999,\"text\":\"x\",\"confirm_send\":true}" > /dev/null  # a refused call: the next one is not a repeat
+r=$($T agents send_new_conversation "{\"mailbox_id\":$SUPPORT,\"to\":\"joao.reis@example.com\",\"subject\":\"Your new license\",\"text\":\"Hi Joao,\n\nHere is your new license.\",\"confirm_send\":true}")
 echo "$r" | grep -q 'a few minutes ago' && [ "$(jobs)" = "$j1" ] && ok "same conversation again refused" || fail "$r"
 r=$($T agents send_reply "{\"id\":$ND,\"text\":\"x\",\"confirm_send\":true}"); echo "$r" | grep -q 'send_new_conversation' && ok "send_reply points to the new tool" || fail "$r"
 
@@ -72,6 +75,8 @@ j0=$(jobs); r=$($T agents send_new_conversation "{\"id\":$ND,\"confirm_send\":tr
 [ "$(echo "$r" | field id)" = "$ND" ] && [ "$(jobs)" -gt "$j0" ] && ok "draft sent" || fail "$r"
 [ "$(q "select concat(c.state,'/',t.state,'/',c.customer_email,'/',t.cc) from conversations c join threads t on t.conversation_id=c.id where t.id=$NDT")" = "2/2/rita.gomes@example.com/[\"ana.lima@example.com\"]" ] && ok "published with its recipient and CC" || fail "$(q "select concat(c.state,'/',t.state,'/',ifnull(c.customer_email,''),'/',ifnull(t.cc,'')) from conversations c join threads t on t.conversation_id=c.id where t.id=$NDT")"
 q "select body from threads where id=$NDT" | grep -q 'Edited in FreeScout' && ok "sent with the edit made in FreeScout" || fail "body changed"
+j1=$(jobs); r=$($T agents send_new_conversation "{\"id\":$ND,\"confirm_send\":true}"); echo "$r" | grep -q "repeated_call" && [ "$(jobs)" = "$j1" ] && ok "repeated call: first result back, not sent again" || fail "$r"
+$T agents send_reply "{\"id\":999999,\"text\":\"x\",\"confirm_send\":true}" > /dev/null  # a refused call: the next one is not a repeat
 r=$($T agents send_new_conversation "{\"id\":$ND,\"confirm_send\":true}"); echo "$r" | grep -q 'Not one of your unsent' && ok "a sent draft cannot be sent again" || fail "$r"
 OTHER=$($T adminw save_new_conversation_draft "{\"mailbox_id\":$SUPPORT,\"to\":\"x@example.com\",\"subject\":\"Admin draft\",\"text\":\"x\"}" | field id)
 r=$($T agents send_new_conversation "{\"id\":$OTHER,\"confirm_send\":true}"); echo "$r" | grep -qE 'no access|Not one of your' && ok "another user's draft refused" || fail "$r"

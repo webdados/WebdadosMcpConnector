@@ -32,13 +32,17 @@ TH=$(echo "$r" | python3 -c "import json,sys; print(json.load(sys.stdin).get('th
 [ -n "$TH" ] && [ "$(jobs)" -gt "$j0" ] && ok "sent: reply saved and queued for delivery" || fail "$r"
 [ "$(q "select concat(type,'/',state,'/',created_by_user_id,'/',\`to\`,'/',cc) from threads where id=$TH")" = "2/2/$AGENT/[\"ana.silva@example.com\"]/[\"pedro.silva@example.com\"]" ] && ok "to the customer, CC kept, by the agent" || fail "thread: $(q "select concat(type,'/',state,'/',created_by_user_id,'/',\`to\`,'/',ifnull(cc,'')) from threads where id=$TH")"
 [ "$(q "select concat(status,'/',ifnull(user_id,'-'),'/',cc) from conversations where id=$C")" = "2/$AGENT/[\"pedro.silva@example.com\"]" ] && ok "mailbox defaults: pending, assigned to the replier (was unassigned), conversation CC kept" || fail "conversation: $(q "select concat(status,'/',ifnull(user_id,'-'),'/',ifnull(cc,'')) from conversations where id=$C")"
-r=$($T agents send_reply "{\"id\":$C,\"text\":\"Hi Ana, a replacement ships on Monday.\",\"confirm_send\":true}"); echo "$r" | grep -q "a few minutes ago" && ok "same text again refused" || fail "$r"
+j1=$(jobs); r=$($T agents send_reply "{\"id\":$C,\"text\":\"Hi Ana, a replacement ships on Monday.\",\"confirm_send\":true}"); echo "$r" | grep -q "repeated_call" && [ "$(jobs)" = "$j1" ] && ok "repeated call: first result back, not sent again" || fail "$r"
+$T agents send_reply "{\"id\":999999,\"text\":\"x\",\"confirm_send\":true}" > /dev/null  # a refused call: the next one is not a repeat
+r=$($T agents send_reply "{\"id\":$C,\"text\":\"Hi Ana, a replacement ships on Monday.\",\"confirm_send\":true}"); echo "$r" | grep -q "a few minutes ago" && [ "$(jobs)" = "$j1" ] && ok "same text again refused" || fail "$r"
 
 echo "3. send_draft"
 D1=$($T agentw save_draft "{\"id\":$C2,\"text\":\"Hi John, here is the corrected invoice.\"}" | python3 -c "import json,sys; print(json.load(sys.stdin)['draft_id'])")
 q "update threads set body='<p>Hi John, here is the corrected invoice (edited in FreeScout).</p>' where id=$D1"
 j0=$(jobs); r=$($T agents send_draft "{\"draft_id\":$D1,\"confirm_send\":true}")
 [ "$(q "select concat(state,'/',body) from threads where id=$D1")" = "2/<p>Hi John, here is the corrected invoice (edited in FreeScout).</p>" ] && [ "$(jobs)" -gt "$j0" ] && ok "the draft itself was sent, with the edit made in FreeScout" || fail "$r"
+j1=$(jobs); r=$($T agents send_draft "{\"draft_id\":$D1,\"confirm_send\":true}"); echo "$r" | grep -q "repeated_call" && [ "$(jobs)" = "$j1" ] && ok "repeated call: first result back, not sent again" || fail "$r"
+$T agents send_reply "{\"id\":999999,\"text\":\"x\",\"confirm_send\":true}" > /dev/null  # a refused call: the next one is not a repeat
 r=$($T agents send_draft "{\"draft_id\":$D1,\"confirm_send\":true}"); echo "$r" | grep -q "Not one of your unsent" && ok "a sent draft cannot be sent again" || fail "$r"
 
 echo "4. Send Later"

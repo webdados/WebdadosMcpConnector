@@ -3,6 +3,7 @@
 namespace Modules\WebdadosMcpConnector\Mcp;
 
 use Modules\WebdadosMcpConnector\Support\RateLimit;
+use Modules\WebdadosMcpConnector\Support\RepeatedCalls;
 
 /**
  * Stateless MCP server over JSON-RPC 2.0: initialize, ping, tools/list, tools/call.
@@ -146,6 +147,7 @@ class Server
             $has('send_reply') ? '- Sending emails a customer and cannot be taken back. Prefer save_draft. Use send_reply or send_draft only when the user asked to send, after showing them the text and recipients, with confirm_send: true.' : null,
             $new_conversation,
             $has('delete_conversation') ? '- Deleting moves conversations to their mailbox\'s Deleted folder, where they can be restored in FreeScout. Use delete_conversation only when the user asked, after showing them which conversations, with confirm_delete: true.' : null,
+            $has('merge_conversations') ? '- A merge cannot be undone. Call merge_conversations first without confirm_merge, show the user what it returns, and confirm only after they agree.' : null,
             '- Every result has a "url" to open the conversation in FreeScout; give it to the user when you refer to a ticket.',
             \Modules\WebdadosMcpConnector\Integrations\SendLater::instructions(),
         ], function ($line) {
@@ -202,16 +204,50 @@ class Server
             return self::result($id, self::toolError($error));
         }
 
+        $fingerprint = null;
+        if ($tool instanceof WriteTool) {
+            $fingerprint = RepeatedCalls::fingerprint($this->context, $name, $args);
+            $previous = RepeatedCalls::previous($this->context, $fingerprint);
+            if ($previous !== null) {
+                return self::result($id, self::toolResult($previous));
+            }
+        }
+
         $wait = RateLimit::hit($this->context, $tool->scope());
         if ($wait !== null) {
             return self::result($id, self::toolError(RateLimit::message($tool->scope(), $wait)));
         }
 
+        if ($fingerprint !== null && !RepeatedCalls::start($fingerprint)) {
+            return self::result($id, self::toolError('The same call is still running. Wait for its result, and check the conversation before calling again.'));
+        }
         try {
             $structured = $tool->handle($this->context, $args);
         } catch (ToolError $e) {
+            if ($fingerprint !== null) {
+                RepeatedCalls::finish($this->context, $fingerprint);
+            }
+
             return self::result($id, self::toolError($e->getMessage()));
+        } catch (\Throwable $e) {
+            if ($fingerprint !== null) {
+                RepeatedCalls::finish($this->context, $fingerprint);
+            }
+
+            throw $e;
         }
+        if ($fingerprint !== null) {
+            RepeatedCalls::finish($this->context, $fingerprint, $structured);
+        }
+
+        return self::result($id, self::toolResult($structured));
+    }
+
+    /**
+     * A tool's structured result as an MCP tool result.
+     */
+    protected static function toolResult(array $structured)
+    {
 
         $extra = [];
         if (isset($structured[Tool::CONTENT_KEY])) {
@@ -219,13 +255,13 @@ class Server
             unset($structured[Tool::CONTENT_KEY]);
         }
 
-        return self::result($id, [
+        return [
             'content'           => array_merge([
                 ['type' => 'text', 'text' => json_encode($structured, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)],
             ], $extra),
             'structuredContent' => $structured,
             'isError'           => false,
-        ]);
+        ];
     }
 
     protected static function toolError($message)
