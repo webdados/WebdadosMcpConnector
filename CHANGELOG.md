@@ -1,6 +1,6 @@
 # Changelog
 
-## TBA
+## 0.5 - 2026-12-08
 
 * The assistant can move conversations to another mailbox, as FreeScout's Move does, but only to the mailboxes FreeScout's Move window offers the person (never an archived mailbox, with Better Mailbox Archive)
 * The assistant can merge conversations, as FreeScout's Merge does. It first shows which conversations will be merged, with a warning when the customers or the mailboxes differ, and merges only after you confirm. A merge cannot be undone, so it needs permission to delete the conversations merged in
