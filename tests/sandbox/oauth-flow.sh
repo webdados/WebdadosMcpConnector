@@ -21,7 +21,15 @@ prm=$(curl -s $B/mcp-connector/oauth-protected-resource); as=$(echo "$prm" | jge
 for p in .well-known/oauth-protected-resource .well-known/oauth-protected-resource/mcp-connector; do
   [ "$(curl -s $B/$p | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" = "$(echo "$prm" | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))')" ] && ok "/$p answers the same" || fail "/$p differs"
 done
-meta=$(curl -s $as/.well-known/oauth-authorization-server)
+[ "$as" = "$B/oauth/mcp-connector" ] && ok "authorization server is the connector's own path" || fail "authorization server: $as"
+# RFC 8414: /.well-known/oauth-authorization-server inserted between the origin and the issuer's path.
+asmeta=$(python3 -c "import urllib.parse as u;p=u.urlparse('$as');print(p.scheme+'://'+p.netloc+'/.well-known/oauth-authorization-server'+p.path)")
+meta=$(curl -s $asmeta)
+[ "$(echo "$meta" | jget "['issuer']")" = "$as" ] && ok "metadata at $asmeta names that issuer" || fail "metadata issuer: $meta"
+norm() { python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin), sort_keys=True))'; }
+for p in .well-known/openid-configuration/oauth/mcp-connector oauth/mcp-connector/.well-known/openid-configuration .well-known/oauth-authorization-server .well-known/openid-configuration; do
+  [ "$(curl -s $B/$p | norm)" = "$(echo "$meta" | norm)" ] && ok "/$p answers the same" || fail "/$p differs"
+done
 reg=$(echo "$meta" | jget "['registration_endpoint']"); authz=$(echo "$meta" | jget "['authorization_endpoint']"); tok=$(echo "$meta" | jget "['token_endpoint']"); rev=$(echo "$meta" | jget "['revocation_endpoint']")
 [ -n "$tok" ] && ok "metadata ($as)" || fail "metadata"
 
@@ -48,7 +56,7 @@ post() { curl -s -c $J -b $J -o /dev/null -w '%{redirect_url}' -X POST $authz --
 loc=$(post --data-urlencode "decision=deny")
 [[ "$loc" == "$REDIR?error=access_denied"*"state=xyz123"* ]] && ok "deny goes back with access_denied" || fail "deny: $loc"
 loc=$(post --data-urlencode "decision=allow" --data-urlencode "scopes[]=write" --data-urlencode "scopes[]=send")
-CODE=$(python3 -c "import urllib.parse as u;q=u.parse_qs(u.urlparse('$loc').query);print(q.get('code',[''])[0] if q.get('state')==['xyz123'] and q.get('iss')==['$B'] else '')")
+CODE=$(python3 -c "import urllib.parse as u;q=u.parse_qs(u.urlparse('$loc').query);print(q.get('code',[''])[0] if q.get('state')==['xyz123'] and q.get('iss')==['$B/oauth/mcp-connector'] else '')")
 [ -n "$CODE" ] && ok "allow gives a code, with state and iss" || fail "allow: $loc"
 
 echo "5. Token"

@@ -28,7 +28,18 @@ for p in oauth-protected-resource oauth-authorization-server openid-configuratio
 done
 [ "$(curl -s $A/.well-known/oauth-protected-resource | norm)" = "$prm" ] && ok "plain path: same document" || fail "plain path differs"
 
-echo "3. A tool call through Apache"
+echo "3. Authorization server metadata at the issuer's own address (RFC 8414 path insertion)"
+as=$(echo "$prm" | python3 -c 'import json,sys; print(json.load(sys.stdin)["authorization_servers"][0])')
+[ "$as" = "$B/oauth/mcp-connector" ] && ok "issuer is the connector's own path" || fail "issuer: $as"
+for p in oauth-authorization-server openid-configuration; do
+  path=/.well-known/$p/oauth/mcp-connector
+  [ "$(code $A$path)" = 200 ] && ok "$path: 200 through Apache" || fail "$path: $(code $A$path) through Apache"
+  [ "$(curl -s $A$path | python3 -c 'import json,sys; print(json.load(sys.stdin)["issuer"])')" = "$as" ] && ok "  names the issuer" || fail "  issuer differs"
+  curl -s -D - -o /dev/null $A$path | grep -qi '^content-type: application/json' && ok "  served as JSON" || fail "  not JSON"
+  curl -s -D - -o /dev/null $A$path | grep -qi '^access-control-allow-origin: \*' && ok "  open CORS" || fail "  no CORS"
+done
+
+echo "4. A tool call through Apache"
 r=$(curl -s -X POST $A/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"whoami","arguments":{}}}')
 echo "$r" | grep -q "$FREESCOUT_SANDBOX_AGENT_EMAIL" && ok "whoami with a token" || fail "$r"
 

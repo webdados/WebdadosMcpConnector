@@ -12,8 +12,11 @@ use Modules\WebdadosMcpConnector\OAuth\OAuthServer;
  * rewrites everything into public/ except paths containing /.well-known, so the routes for
  * the discovery documents never run. Apache serves files from the app root's .well-known folder
  * instead, so the documents are written there, with a small .htaccess block that sends them as
- * JSON with open CORS. Installs whose web root is public/ do not need them; the files are only
- * written when that .htaccess rule is present.
+ * JSON with open CORS. The authorization server metadata is read at
+ * /.well-known/oauth-authorization-server/oauth/mcp-connector (and the openid-configuration
+ * twin), which cannot be a file next to the plain one of the same name: a rewrite in the same
+ * .htaccess serves the plain file for it. Installs whose web root is public/ do not need any of
+ * this; the files are only written when that .htaccess rule is present.
  */
 class DiscoveryFiles
 {
@@ -80,6 +83,10 @@ class DiscoveryFiles
             '        Header set Cache-Control "no-store"',
             '    </IfModule>',
             '</FilesMatch>',
+            '<IfModule mod_rewrite.c>',
+            '    RewriteEngine On',
+            '    RewriteRule ^(oauth-authorization-server|openid-configuration)/oauth/mcp-connector/?$ $1 [DPI,L]',
+            '</IfModule>',
             self::MARKER_END,
         ]);
         $current = is_file($htaccess) ? (string) file_get_contents($htaccess) : '';

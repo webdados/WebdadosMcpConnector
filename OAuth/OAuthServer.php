@@ -22,11 +22,23 @@ class OAuthServer
     const CODE_TTL = 600;
 
     /**
-     * FreeScout's base URL, subfolder included. Used as the issuer.
+     * FreeScout's base URL, subfolder included.
+     */
+    public static function base()
+    {
+        return rtrim(config('app.url'), '/');
+    }
+
+    /**
+     * The authorization server's identifier: the connector's own path, where its endpoints live,
+     * not FreeScout's bare URL. Its metadata is then read from
+     * /.well-known/oauth-authorization-server/oauth/mcp-connector (RFC 8414, section 3.1), an
+     * address of its own, so no other module answering on the plain /.well-known path can take
+     * the sign-in over.
      */
     public static function issuer()
     {
-        return rtrim(config('app.url'), '/');
+        return self::base().'/oauth/mcp-connector';
     }
 
     /**
@@ -34,7 +46,7 @@ class OAuthServer
      */
     public static function resource()
     {
-        return self::issuer().'/mcp-connector';
+        return self::base().'/mcp-connector';
     }
 
     /**
@@ -81,14 +93,14 @@ class OAuthServer
 
     public static function serverMetadata()
     {
-        $base = self::issuer();
+        $issuer = self::issuer();
 
         return [
-            'issuer'                                => $base,
-            'authorization_endpoint'                => $base.'/oauth/mcp-connector/authorize',
-            'token_endpoint'                        => $base.'/oauth/mcp-connector/token',
-            'registration_endpoint'                 => $base.'/oauth/mcp-connector/register',
-            'revocation_endpoint'                   => $base.'/oauth/mcp-connector/revoke',
+            'issuer'                                => $issuer,
+            'authorization_endpoint'                => $issuer.'/authorize',
+            'token_endpoint'                        => $issuer.'/token',
+            'registration_endpoint'                 => $issuer.'/register',
+            'revocation_endpoint'                   => $issuer.'/revoke',
             'scopes_supported'                      => Tokens::allScopes(),
             'response_types_supported'              => ['code'],
             'response_modes_supported'              => ['query'],

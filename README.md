@@ -71,7 +71,7 @@ Whether the assistant asks before each tool call is up to the assistant, not the
 
 After an update that adds tools, start a new chat (or disconnect and reconnect the connector) so the assistant sees them: an open chat may keep the list it had.
 
-If FreeScout is installed with its app folder as the web root, the module writes the OAuth discovery documents into the app's `.well-known` folder on the first connection, because FreeScout's own `.htaccess` keeps that folder away from the application.
+If FreeScout is installed with its app folder as the web root, the module writes the OAuth discovery documents into the app's `.well-known` folder on the first connection, because FreeScout's own `.htaccess` keeps that folder away from the application. Next to them it writes a small `.htaccess` that sends them as JSON and serves them at the addresses clients read them from, using `mod_rewrite`, which FreeScout's own `.htaccess` already needs.
 
 ## Settings
 
