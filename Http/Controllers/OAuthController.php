@@ -18,11 +18,11 @@ class OAuthController extends Controller
 
     const AUTHORIZE_PARAMS = ['response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource'];
 
-    public function resourceMetadata()
+    public function resourceMetadata(Request $request)
     {
         $this->abortIfDisabled();
 
-        return $this->json(OAuthServer::resourceMetadata());
+        return $this->json(OAuthServer::resourceMetadata(OAuthServer::isOldPath($request->path())));
     }
 
     public function serverMetadata()

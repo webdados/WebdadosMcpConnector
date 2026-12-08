@@ -35,7 +35,7 @@ class McpController extends Controller
 
             // Points clients to the OAuth metadata, so they can sign the user in on their own.
             return $this->json(Server::error(null, Server::INVALID_REQUEST, 'Unauthorized'), 401, [
-                'WWW-Authenticate' => 'Bearer realm="FreeScout", resource_metadata="'.OAuthServer::resourceMetadataUrl().'", scope="read"',
+                'WWW-Authenticate' => 'Bearer realm="FreeScout", resource_metadata="'.OAuthServer::resourceMetadataUrl(OAuthServer::isOldPath($request->path())).'", scope="read"',
             ]);
         }
 

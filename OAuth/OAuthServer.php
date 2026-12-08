@@ -22,6 +22,18 @@ class OAuthServer
     const CODE_TTL = 600;
 
     /**
+     * The path everything of the connector lives under, named after the module so no other
+     * module picks the same one.
+     */
+    const PATH = 'webdados-mcp-connector';
+
+    /**
+     * The path up to 0.4. The endpoint and the OAuth endpoints keep answering there, so
+     * connections made with the old URL go on working; nothing shows it any more.
+     */
+    const OLD_PATH = 'mcp-connector';
+
+    /**
      * FreeScout's base URL, subfolder included.
      */
     public static function base()
@@ -32,21 +44,31 @@ class OAuthServer
     /**
      * The authorization server's identifier: the connector's own path, where its endpoints live,
      * not FreeScout's bare URL. Its metadata is then read from
-     * /.well-known/oauth-authorization-server/oauth/mcp-connector (RFC 8414, section 3.1), an
+     * /.well-known/oauth-authorization-server/oauth/webdados-mcp-connector (RFC 8414, section 3.1), an
      * address of its own, so no other module answering on the plain /.well-known path can take
      * the sign-in over.
      */
     public static function issuer()
     {
-        return self::base().'/oauth/mcp-connector';
+        return self::base().'/oauth/'.self::PATH;
     }
 
     /**
-     * The protected resource: the MCP endpoint URL.
+     * The protected resource: the MCP endpoint URL. With $old, the URL used up to 0.4.
      */
-    public static function resource()
+    public static function resource($old = false)
     {
-        return self::base().'/mcp-connector';
+        return self::base().'/'.($old ? self::OLD_PATH : self::PATH);
+    }
+
+    /**
+     * Whether a request came in on one of the old paths (/mcp-connector, its metadata, or
+     * /oauth/mcp-connector/...), so the answer can name the resource the client used: clients
+     * check that the metadata's resource is the URL they connected to (RFC 9728, section 3.3).
+     */
+    public static function isOldPath($path)
+    {
+        return (bool) preg_match('#(^|/)'.preg_quote(self::OLD_PATH, '#').'(/|$)#', (string) $path);
     }
 
     /**
@@ -57,9 +79,9 @@ class OAuthServer
      *   away from the application when the app folder is the web root, routes it like any page.
      * The /.well-known paths keep answering for clients that look there first.
      */
-    public static function resourceMetadataUrl()
+    public static function resourceMetadataUrl($old = false)
     {
-        return self::resource().'/oauth-protected-resource';
+        return self::resource($old).'/oauth-protected-resource';
     }
 
     /**
@@ -80,10 +102,10 @@ class OAuthServer
         return $scopes;
     }
 
-    public static function resourceMetadata()
+    public static function resourceMetadata($old = false)
     {
         return [
-            'resource'                 => self::resource(),
+            'resource'                 => self::resource($old),
             'authorization_servers'    => [self::issuer()],
             'scopes_supported'         => Tokens::allScopes(),
             'bearer_methods_supported' => ['header'],
@@ -226,7 +248,8 @@ class OAuthServer
     }
 
     /**
-     * RFC 8707: a resource, when given, must be this MCP endpoint.
+     * RFC 8707: a resource, when given, must be this MCP endpoint, at its URL or at the one used
+     * up to 0.4.
      *
      * @throws OAuthError
      */
@@ -236,7 +259,7 @@ class OAuthServer
             return;
         }
         foreach ((array) $resource as $value) {
-            if (rtrim((string) $value, '/') !== self::resource()) {
+            if (!in_array(rtrim((string) $value, '/'), [self::resource(), self::resource(true)], true)) {
                 throw new OAuthError('invalid_target', 'Unknown resource: '.$value);
             }
         }

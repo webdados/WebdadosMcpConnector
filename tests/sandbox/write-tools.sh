@@ -13,9 +13,9 @@ id_of() { q "select id from conversations where subject='$1'"; }
 C_CC=$(id_of 'Order 1234 arrived damaged'); C_VAT=$(id_of 'Invoice needs a VAT number'); C_CLOSED=$(id_of 'Change delivery address'); C_SALES=$(id_of 'Bulk order quote for 200 frames')
 
 echo "1. Tools offered"
-n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -o '"name":"change_status"' | wc -l)
+n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -o '"name":"change_status"' | wc -l)
 [ "$n" = 0 ] && ok "read-only token has no write tools" || fail "read-only token sees write tools"
-n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 -c 'import json,sys; print([t for t in json.load(sys.stdin)["result"]["tools"] if t["name"]=="delete_conversation"][0]["annotations"]["destructiveHint"])')
+n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | python3 -c 'import json,sys; print([t for t in json.load(sys.stdin)["result"]["tools"] if t["name"]=="delete_conversation"][0]["annotations"]["destructiveHint"])')
 [ "$n" = True ] && ok "write token has delete_conversation, marked destructive" || fail "delete_conversation: $n"
 
 echo "2. change_status"

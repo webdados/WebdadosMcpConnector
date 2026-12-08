@@ -16,9 +16,9 @@ C_CC=$(id_of 'Order 1234 arrived damaged'); C_VAT=$(id_of 'Invoice needs a VAT n
 SUPPORT=$(q "select id from mailboxes where email='support@sandbox.test'"); SALES=$(q "select id from mailboxes where email='sales@sandbox.test'")
 
 echo "1. Tools offered"
-r=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
+r=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}')
 echo "$r" | python3 -c 'import json,sys; t={x["name"]:x for x in json.load(sys.stdin)["result"]["tools"]}; assert "move_conversation" in t and t["merge_conversations"]["annotations"]["destructiveHint"] is True' && ok "move and merge offered, merge marked destructive" || fail "tools/list"
-n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -c 'merge_conversations')
+n=$(source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | grep -c 'merge_conversations')
 [ "$n" = 0 ] && ok "read-only token has neither" || fail "read-only token sees merge"
 
 echo "2. move_conversation"

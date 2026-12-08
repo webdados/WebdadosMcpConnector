@@ -63,7 +63,7 @@ What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
 
 ## Connecting an AI assistant
 
-It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai and the Claude apps) and ChatGPT. Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/mcp-connector` and choose to sign in. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
+It follows the MCP standard for connectors with sign-in (OAuth), so it works with assistants that support it, such as Claude, ChatGPT or Cursor. It has been tested with Claude (claude.ai and the Claude apps) and ChatGPT. Add a custom connector (or MCP server) with the URL `https://<your FreeScout address>/webdados-mcp-connector` and choose to sign in. Connections made with the address used up to 0.4, `/mcp-connector`, keep working. FreeScout's login opens, then a page that asks what to allow. Each person connects with their own FreeScout login.
 
 Apps can identify themselves in either of the two ways MCP allows: with a Client ID Metadata Document (the app's ID is the address of a small JSON file it publishes, as Claude and ChatGPT do, so nothing needs registering), or with dynamic client registration. For an app that uses a metadata document, the consent page also shows the site that published it. The document is fetched at sign-in only from public https addresses, without following redirects, up to 5 KB, and kept for as long as its cache headers allow (between one minute and one day).
 

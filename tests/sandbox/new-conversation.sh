@@ -11,7 +11,7 @@ q() { mysql freescout -N -e "$1"; }
 php_app() { php -r 'require "'$APP'/vendor/autoload.php"; $app = require "'$APP'/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); '"$1"; }
 ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
 set_opt() { php_app "\Option::set('webdadosmcpconnector.$1', $2);"; }
-tools() { curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $1" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools() { curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $1" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 jobs() { q "select count(*) from jobs where payload like '%SendReplyToCustomer%'"; }
 field() { python3 -c "import json,sys; d=json.load(sys.stdin); print(d.get('$1') if d.get('$1') is not None else '')"; }
 php $D/seed.php $APP --reset > /dev/null

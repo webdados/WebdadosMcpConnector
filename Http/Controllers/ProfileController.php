@@ -19,6 +19,14 @@ use Modules\WebdadosMcpConnector\Support\SettingsHooks;
  */
 class ProfileController extends Controller
 {
+    /**
+     * The page's address up to 0.4.
+     */
+    public function oldPath($id)
+    {
+        return redirect()->route('webdadosmcpconnector.profile', ['id' => $id]);
+    }
+
     public function show($id)
     {
         $user = $this->user($id);

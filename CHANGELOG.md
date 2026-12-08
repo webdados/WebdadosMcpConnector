@@ -8,6 +8,7 @@
 * Changing a user's FreeScout password disconnects all their apps and revokes all their personal tokens, whether the user, an administrator or a password reset changes it
 * The assistant can read every message of a very long conversation, page by page, instead of only the newest 200
 * When an assistant repeats a change because the answer was slow or lost, the change is no longer made twice: the repeat gets the first result back
+* The connector's address is now `https://<your FreeScout address>/webdados-mcp-connector`, so it can never clash with another MCP module installed in the same FreeScout. Connections made with the old `/mcp-connector` address keep working, with nothing to change in the assistant
 
 ## 0.4 - 2026-12-03
 

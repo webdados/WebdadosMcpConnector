@@ -93,7 +93,7 @@ class SettingsHooks
         return [
             'endpoint'          => OAuthServer::resource(),
             'discovery_static'  => $discovery,
-            'discovery_ok'      => !$discovery || is_file(base_path('.well-known/oauth-authorization-server')),
+            'discovery_ok'      => !$discovery || is_file(base_path('.well-known/webdados-mcp-connector-server')),
             'connected_users'   => RefreshToken::whereNull('revoked_at')->whereNull('used_at')->where('expires_at', '>', now())->distinct()->count('user_id'),
             'personal_tokens'   => self::personalTokens()->count(),
         ];

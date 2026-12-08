@@ -6,7 +6,7 @@ APP=${FREESCOUT_SANDBOX_APP:-$HOME/freescout-sandbox/app}; D=$(cd "$(dirname "$0
 q() { mysql freescout -N -e "$1"; }
 php_app() { php -r 'require "'$APP'/vendor/autoload.php"; $app = require "'$APP'/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); '"$1"; }
 ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
-tools() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 php $D/seed.php $APP --reset > /dev/null
 q "delete from saved_replies"
 SUPPORT=$(q "select id from mailboxes where email='support@sandbox.test'"); SALES=$(q "select id from mailboxes where email='sales@sandbox.test'"); C=$(q "select id from conversations where subject='Order 1234 arrived damaged'")
@@ -39,7 +39,7 @@ r=$($T agent get_conversation "{\"id\":$C}")
 echo "$r" | python3 -c "import json,sys; t=json.load(sys.stdin)['reply_template']; assert t['name']=='Default greeting' and 'Hello Ana,' in t['text'] and 'Kind regards' in t['text']" && ok "default template, filled in" || fail "$(echo "$r" | grep -o '"reply_template".\{0,200\}')"
 $T agent search_conversations '{"per_page":1}' | grep -q reply_template && fail "in search" || ok "not added to search results"
 
-tools_as() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer ${!1}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools_as() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer ${!1}" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 tools_as FREESCOUT_SANDBOX_AGENT_WRITE_TOKEN | grep -q "returns a reply_template" && ok "save_draft mentions reply_template" || fail "save_draft description"
 
 echo "5. module inactive"

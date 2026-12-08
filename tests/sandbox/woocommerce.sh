@@ -8,7 +8,7 @@ APP=${FREESCOUT_SANDBOX_APP:-$HOME/freescout-sandbox/app}; D=$(cd "$(dirname "$0
 q() { mysql freescout -N -e "$1"; }
 php_app() { php -r 'require "'$APP'/vendor/autoload.php"; $app = require "'$APP'/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); '"$1"; }
 ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
-tools() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_ADMIN_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools() { source "${FREESCOUT_SANDBOX_ENV:-$HOME/.freescout-sandbox.env}"; curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_ADMIN_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 php $D/seed.php $APP --reset > /dev/null
 SUPPORT=$(q "select id from mailboxes where email='support@sandbox.test'"); C=$(q "select id from conversations where subject='Order 1234 arrived damaged'")
 php_app "Cache::flush();"

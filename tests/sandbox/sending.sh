@@ -10,7 +10,7 @@ q() { mysql freescout -N -e "$1"; }
 php_app() { php -r 'require "'$APP'/vendor/autoload.php"; $app = require "'$APP'/bootstrap/app.php"; $app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); '"$1"; }
 ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
 set_opt() { php_app "\Option::set('webdadosmcpconnector.$1', $2);"; }
-tools() { curl -s -X POST $FREESCOUT_SANDBOX_URL/mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_SEND_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
+tools() { curl -s -X POST $FREESCOUT_SANDBOX_URL/webdados-mcp-connector -H "Authorization: Bearer $FREESCOUT_SANDBOX_AGENT_SEND_TOKEN" -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'; }
 jobs() { q "select count(*) from jobs where payload like '%SendReplyToCustomer%'"; }
 php $D/seed.php $APP --reset > /dev/null
 AGENT=$(q "select id from users where email='$FREESCOUT_SANDBOX_AGENT_EMAIL'"); SUPPORT=$(q "select id from mailboxes where email='support@sandbox.test'")

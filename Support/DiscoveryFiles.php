@@ -11,12 +11,11 @@ use Modules\WebdadosMcpConnector\OAuth\OAuthServer;
  * When FreeScout's app root is the web root (common on shared hosting), its root .htaccess
  * rewrites everything into public/ except paths containing /.well-known, so the routes for
  * the discovery documents never run. Apache serves files from the app root's .well-known folder
- * instead, so the documents are written there, with a small .htaccess block that sends them as
- * JSON with open CORS. The authorization server metadata is read at
- * /.well-known/oauth-authorization-server/oauth/mcp-connector (and the openid-configuration
- * twin), which cannot be a file next to the plain one of the same name: a rewrite in the same
- * .htaccess serves the plain file for it. Installs whose web root is public/ do not need any of
- * this; the files are only written when that .htaccess rule is present.
+ * instead, so the documents are written there under names of their own, with a small .htaccess
+ * block that serves them at the addresses clients read (only the connector's own paths, never
+ * the shared /.well-known/oauth-* ones), as JSON with open CORS. Installs whose web root is
+ * public/ do not need any of this; the files are only written when that .htaccess rule is
+ * present.
  */
 class DiscoveryFiles
 {
@@ -24,16 +23,21 @@ class DiscoveryFiles
     const MARKER_END = '# END Webdados MCP Connector';
 
     /**
+     * The names the connector wrote up to 0.4, on the shared addresses.
+     */
+    const OLD_FILES = ['oauth-protected-resource', 'oauth-authorization-server', 'openid-configuration'];
+
+    /**
      * @return array file name => JSON document
      */
     public static function documents()
     {
-        $server = json_encode(OAuthServer::serverMetadata(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES);
+        $flags = JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES;
 
         return [
-            'oauth-protected-resource'   => json_encode(OAuthServer::resourceMetadata(), JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES),
-            'oauth-authorization-server' => $server,
-            'openid-configuration'       => $server,
+            'webdados-mcp-connector-resource'     => json_encode(OAuthServer::resourceMetadata(), $flags),
+            'webdados-mcp-connector-resource-old' => json_encode(OAuthServer::resourceMetadata(true), $flags),
+            'webdados-mcp-connector-server'       => json_encode(OAuthServer::serverMetadata(), $flags),
         ];
     }
 
@@ -73,10 +77,20 @@ class DiscoveryFiles
             }
         }
 
+        // The copies on the shared addresses from 0.4 and before, only when they are ours.
+        foreach (self::OLD_FILES as $name) {
+            $path = $dir.'/'.$name;
+            if (is_file($path) && self::isOurs((string) file_get_contents($path)) && @unlink($path)) {
+                $written[] = $path.' (removed)';
+            }
+        }
+
+        $path = OAuthServer::PATH;
+        $old = OAuthServer::OLD_PATH;
         $htaccess = $dir.'/.htaccess';
         $block = implode("\n", [
             self::MARKER_BEGIN,
-            '<FilesMatch "^(oauth-protected-resource|oauth-authorization-server|openid-configuration)$">',
+            '<FilesMatch "^webdados-mcp-connector-">',
             '    ForceType application/json',
             '    <IfModule mod_headers.c>',
             '        Header set Access-Control-Allow-Origin "*"',
@@ -85,7 +99,9 @@ class DiscoveryFiles
             '</FilesMatch>',
             '<IfModule mod_rewrite.c>',
             '    RewriteEngine On',
-            '    RewriteRule ^(oauth-authorization-server|openid-configuration)/oauth/mcp-connector/?$ $1 [DPI,L]',
+            '    RewriteRule ^oauth-protected-resource/'.$path.'/?$ webdados-mcp-connector-resource [DPI,L]',
+            '    RewriteRule ^oauth-protected-resource/'.$old.'/?$ webdados-mcp-connector-resource-old [DPI,L]',
+            '    RewriteRule ^(oauth-authorization-server|openid-configuration)/oauth/'.$path.'/?$ webdados-mcp-connector-server [DPI,L]',
             '</IfModule>',
             self::MARKER_END,
         ]);
@@ -100,5 +116,28 @@ class DiscoveryFiles
         }
 
         return $written;
+    }
+
+    /**
+     * Whether a discovery document was written by this connector, for this install.
+     */
+    protected static function isOurs($json)
+    {
+        $doc = json_decode($json, true);
+        if (!is_array($doc)) {
+            return false;
+        }
+        $base = OAuthServer::base().'/';
+        $connector = [OAuthServer::PATH, OAuthServer::OLD_PATH];
+        foreach ($connector as $p) {
+            if (($doc['resource'] ?? null) === $base.$p) {
+                return true;
+            }
+            if (strpos((string) ($doc['authorization_endpoint'] ?? ''), $base.'oauth/'.$p.'/') === 0) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

@@ -11,7 +11,7 @@ ok() { echo "  ok   $*"; }; fail() { echo "  FAIL $*"; FAILED=1; }; FAILED=0
 JA=$(mktemp); trap 'rm -f $JA' EXIT
 csrf() { grep -o 'name="_token" value="[^"]*"' | head -1 | sed 's/.*value="//;s/"//'; }
 login() { local t; t=$(curl -s -c $1 -b $1 $B/login | csrf); curl -s -c $1 -b $1 -o /dev/null -X POST $B/login --data-urlencode "_token=$t" --data-urlencode "email=$2" --data-urlencode "password=$3"; }
-whoami() { curl -s -o /dev/null -w '%{http_code}' -X POST $B/mcp-connector -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"whoami","arguments":{}}}'; }
+whoami() { curl -s -o /dev/null -w '%{http_code}' -X POST $B/webdados-mcp-connector -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"whoami","arguments":{}}}'; }
 php $D/seed.php $APP --reset > /dev/null
 
 EMAIL=conntest@sandbox.test
@@ -31,10 +31,10 @@ echo "$p" | grep -q "Connection Test" && echo "$p" | grep -q "Conntest laptop" &
 [ -n "$(php_app "echo Modules\WebdadosMcpConnector\Support\SettingsHooks::connectedApps(App\User::find($U))[0]['last_used'];")" ] && ok "an app whose access tokens are gone shows its last renewal, not Never" || fail "last used empty"
 TID=$(q "select id from webdadosmcpconnector_tokens where user_id=$U and name='Conntest laptop'")
 t=$(echo "$p" | csrf)
-loc=$(curl -s -b $JA -c $JA -o /dev/null -w '%{redirect_url}' -X POST $B/users/$U/mcp-connector --data-urlencode "_token=$t" --data-urlencode "action=revoke_token" --data-urlencode "token_id=$TID" --data-urlencode "back=settings")
+loc=$(curl -s -b $JA -c $JA -o /dev/null -w '%{redirect_url}' -X POST $B/users/$U/webdados-mcp-connector --data-urlencode "_token=$t" --data-urlencode "action=revoke_token" --data-urlencode "token_id=$TID" --data-urlencode "back=settings")
 [[ "$loc" == */app-settings/webdadosmcpconnector ]] && [ "$(whoami $TOK)" = 401 ] && ok "admin revokes a token from the list, back to the settings page" || fail "revoke: '$loc' $(whoami $TOK)"
 t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
-curl -s -b $JA -c $JA -o /dev/null -X POST $B/users/$U/mcp-connector --data-urlencode "_token=$t" --data-urlencode "action=disconnect" --data-urlencode "family=conntestfamily1" --data-urlencode "back=settings"
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/users/$U/webdados-mcp-connector --data-urlencode "_token=$t" --data-urlencode "action=disconnect" --data-urlencode "family=conntestfamily1" --data-urlencode "back=settings"
 [ "$(live_apps)" = 0 ] && ok "admin disconnects an app from the list" || fail "app still live"
 curl -s -b $JA $B/app-settings/webdadosmcpconnector | grep -q "Conntest laptop" && fail "revoked token still listed" || ok "revoked ones are no longer listed"
 
