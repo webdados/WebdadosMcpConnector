@@ -36,6 +36,7 @@ r=$($T adminw move_conversation "{\"ids\":[$C],\"mailbox_id\":$SALES}"); echo "$
 r=$($T adminw merge_conversations "{\"into_id\":$C,\"ids\":[$CS],\"confirm_merge\":true}"); echo "$r" | grep -q "archived and read only" && [ "$(q "select state from conversations where id=$CS")" = 2 ] && ok "merge_conversations out of the archived mailbox refused" || fail "$r"
 r=$($T adminw merge_conversations "{\"into_id\":$CS,\"ids\":[$C],\"confirm_merge\":true}"); echo "$r" | grep -q "archived and read only" && [ "$(q "select state from conversations where id=$C")" = 2 ] && ok "merge_conversations into the archived mailbox refused" || fail "$r"
 [ "$(q "select concat(status,'/',ifnull(user_id,'-'),'/',(select count(*) from threads where conversation_id=$CS)) from conversations where id=$CS")" = "1/-/1" ] && ok "nothing changed on Sales" || fail "Sales changed: $(q "select concat(status,'/',ifnull(user_id,'-')) from conversations where id=$CS")"
+r=$($T adminw move_conversation "{\"ids\":[$CS],\"mailbox_id\":$SUPPORT}"); echo "$r" | grep -q '"Moved."' && [ "$(q "select mailbox_id from conversations where id=$CS")" = "$SUPPORT" ] && ok "move_conversation out of the archived mailbox allowed, as in FreeScout" || fail "$r"
 
 echo "4. sending switched off on a mailbox that is not archived"
 bma send_enabled $SUPPORT 0
