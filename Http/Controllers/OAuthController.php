@@ -21,6 +21,7 @@ class OAuthController extends Controller
     public function resourceMetadata()
     {
         $this->abortIfDisabled();
+        OAuthServer::noteRoutedDiscovery();
 
         return $this->json(OAuthServer::resourceMetadata());
     }
@@ -28,6 +29,7 @@ class OAuthController extends Controller
     public function serverMetadata()
     {
         $this->abortIfDisabled();
+        OAuthServer::noteRoutedDiscovery();
 
         return $this->json(OAuthServer::serverMetadata());
     }
