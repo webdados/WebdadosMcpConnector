@@ -87,3 +87,49 @@
         </div>
     </div>
 </form>
+
+@php
+    $connections = \Modules\WebdadosMcpConnector\Support\SettingsHooks::allConnections();
+@endphp
+<h3 class="margin-top">{{ __('Connections') }}</h3>
+<p class="text-help">{{ __('Every app signed in and every personal token in use, for all users. Disconnecting an app or revoking a token ends its access at once; the person can connect again with their own login.') }}</p>
+@if (count($connections))
+    <table class="table table-striped">
+        <tr><th>{{ __('User') }}</th><th>{{ __('App or token') }}</th><th>{{ __('Can') }}</th><th>{{ __('Since') }}</th><th>{{ __('Last used') }}</th><th></th></tr>
+        @foreach ($connections as $connection)
+            <tr>
+                <td>
+                    @if ($connection['user'])
+                        <a href="{{ route('webdadosmcpconnector.profile', ['id' => $connection['user_id']]) }}">{{ $connection['user']->getFullName() }}</a>
+                    @else
+                        {{ __('Deleted user') }}
+                    @endif
+                </td>
+                <td>
+                    {{ $connection['name'] }}
+                    <br><span class="text-help">{{ $connection['kind'] == 'app' ? __('App') : __('Personal token') }}@if ($connection['detail']) · {{ $connection['detail'] }}@endif</span>
+                </td>
+                <td>{{ in_array('send', $connection['scopes']) ? __('Read, change and send') : (in_array('write', $connection['scopes']) ? __('Read and change') : __('Read')) }}</td>
+                <td>{{ $connection['since'] ? App\User::dateFormat($connection['since']) : '' }}</td>
+                <td>{{ $connection['last_used'] ? App\User::dateFormat($connection['last_used']) : __('Never') }}</td>
+                <td>
+                    @if ($connection['user'])
+                        <form method="POST" action="{{ route('webdadosmcpconnector.profile', ['id' => $connection['user_id']]) }}" onsubmit="return confirm('{{ $connection['kind'] == 'app' ? __('Disconnect this app? It will have to sign in again.') : __('Revoke this token?') }}')">
+                            {{ csrf_field() }}
+                            <input type="hidden" name="back" value="settings">
+                            @if ($connection['kind'] == 'app')
+                                <input type="hidden" name="action" value="disconnect"><input type="hidden" name="family" value="{{ $connection['family'] }}">
+                                <button type="submit" class="btn btn-default btn-xs">{{ __('Disconnect') }}</button>
+                            @else
+                                <input type="hidden" name="action" value="revoke_token"><input type="hidden" name="token_id" value="{{ $connection['token_id'] }}">
+                                <button type="submit" class="btn btn-default btn-xs">{{ __('Revoke') }}</button>
+                            @endif
+                        </form>
+                    @endif
+                </td>
+            </tr>
+        @endforeach
+    </table>
+@else
+    <p class="text-help">{{ __('No connections.') }}</p>
+@endif

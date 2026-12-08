@@ -19,6 +19,22 @@ class Tokens
     const SCOPE_SEND = 'send';
 
     /**
+     * Ends every connection a user has: apps signed in through OAuth, sign-ins not finished yet,
+     * and personal tokens. Used when their FreeScout password changes.
+     *
+     * @return int Tokens and sign-ins ended.
+     */
+    public static function revokeUser($user_id)
+    {
+        $now = now();
+        $count = \Modules\WebdadosMcpConnector\Entities\RefreshToken::where('user_id', $user_id)->whereNull('revoked_at')->update(['revoked_at' => $now]);
+        $count += Token::where('user_id', $user_id)->whereNull('revoked_at')->update(['revoked_at' => $now]);
+        \Modules\WebdadosMcpConnector\Entities\OAuthCode::where('user_id', $user_id)->delete();
+
+        return $count;
+    }
+
+    /**
      * @return string[]
      */
     public static function allScopes()

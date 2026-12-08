@@ -4,6 +4,9 @@
 
 * The assistant can move conversations to another mailbox, as FreeScout's Move does, but only to the mailboxes FreeScout's Move window offers the person (never an archived mailbox, with Better Mailbox Archive)
 * The assistant can merge conversations, as FreeScout's Merge does. It first shows which conversations will be merged, with a warning when the customers or the mailboxes differ, and merges only after you confirm. A merge cannot be undone, so it needs permission to delete the conversations merged in
+* Administrators see every connection in Manage > Settings > MCP Connector, for all users: each app signed in and each personal token, who it belongs to, what it can do and when it was last used, and can disconnect or revoke any of them from there
+* Changing a user's FreeScout password disconnects all their apps and revokes all their personal tokens, whether the user, an administrator or a password reset changes it
+* The assistant can read every message of a very long conversation, page by page, instead of only the newest 200
 * When an assistant repeats a change because the answer was slow or lost, the change is no longer made twice: the repeat gets the first result back
 
 ## 0.4 - 2026-12-03

@@ -11,7 +11,7 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 - `whoami`: the FreeScout user it acts as, and what the connection may do.
 - `list_mailboxes`: mailboxes, folders and the same counts as the sidebar.
 - `search_conversations`: FreeScout's own search, with filters for mailbox, status, assignee, customer, dates and attachments.
-- `get_conversation`: one conversation with its messages, notes and history.
+- `get_conversation`: one conversation with its messages, notes and history. A long one is read in pages, from the newest threads back.
 - `get_customer`: a customer and their latest conversations.
 - `get_attachment`: one attachment. Images (up to 5 MB) come back as an image, text files as text (the first 200 KB), any other file as its name, type and size.
 - `list_users`: the agents who can be assigned in a mailbox.
@@ -82,7 +82,9 @@ If FreeScout is installed with its app folder as the web root, the module writes
 - **Customer addresses in orders** (shown only while the WooCommerce module is active): adds each order's billing and shipping details (name, company, address, postcode, city, country, phone and email) to `get_customer_orders`. Off by default: turning it on sends customers' personal data (PII) to the AI assistant of every person who connects to the connector.
 - **Allowed web apps**: browser addresses allowed to call the connector. Desktop apps, and assistants that connect from their own servers, do not need to be listed.
 
-**Profile > MCP Connector** (each user): how to connect, the apps you connected (with Disconnect), and personal tokens for tools that cannot sign in and send a fixed header instead. A token is shown once, when created. Administrators can see and disconnect anyone's apps and tokens, but cannot create tokens for others.
+Below the switches, **Connections** lists every app signed in and every personal token in use, for all users, with who it belongs to, what it can do and when it was last used, and a button to disconnect the app or revoke the token.
+
+**Profile > MCP Connector** (each user): how to connect, the apps you connected (with Disconnect), and personal tokens for tools that cannot sign in and send a fixed header instead. A token is shown once, when created. Administrators can see and disconnect anyone's apps and tokens, but cannot create tokens for others. Changing a user's FreeScout password, by the user, by an administrator or through a password reset, disconnects all their apps and revokes all their personal tokens.
 
 Command line (`php artisan ...`):
 

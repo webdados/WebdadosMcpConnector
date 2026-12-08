@@ -27,7 +27,7 @@
                         <li>{{ __('Use this URL:') }} <input type="text" class="form-control input-sized-lg" value="{{ $endpoint }}" readonly onclick="this.select()" style="display:inline-block"></li>
                         <li>{{ __('Choose to sign in, log in to FreeScout, and choose what to allow.') }}</li>
                     </ol>
-                    <p class="text-help">{{ __('The assistant sees and changes only what you can see and change in FreeScout. After an update that adds tools, start a new chat so the assistant sees them.') }}</p>
+                    <p class="text-help">{{ __('The assistant sees and changes only what you can see and change in FreeScout. After an update that adds tools, start a new chat so the assistant sees them. Changing your FreeScout password disconnects every app and revokes every personal token.') }}</p>
                 @endif
 
                 <h3>{{ __('Connected apps') }}</h3>

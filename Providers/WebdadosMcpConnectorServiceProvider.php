@@ -15,6 +15,15 @@ class WebdadosMcpConnectorServiceProvider extends ServiceProvider
 
         \Modules\WebdadosMcpConnector\Support\SettingsHooks::register();
 
+        // A new password ends every connection the user has: whoever knew the old one may have
+        // signed an app in or created a token with it. Covers changes by the user, by an
+        // administrator and through "forgot password".
+        \App\User::updated(function ($user) {
+            if ($user->isDirty('password')) {
+                \Modules\WebdadosMcpConnector\Auth\Tokens::revokeUser($user->id);
+            }
+        });
+
         // Official modules we integrate with; each checks at use whether its module is active.
         \Modules\WebdadosMcpConnector\Integrations\SendLater::register();
         \Modules\WebdadosMcpConnector\Integrations\WooCommerce::register();

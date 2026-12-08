@@ -31,10 +31,7 @@ class ProfileController extends Controller
             'writes_enabled' => Settings::writesEnabled(),
             'sending_enabled' => Settings::sendingEnabled(),
             'apps'           => SettingsHooks::connectedApps($user),
-            'tokens'         => Token::where('user_id', $user->id)->where('type', Token::TYPE_PERSONAL)->whereNull('revoked_at')
-                ->where(function ($query) {
-                    $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
-                })->orderBy('id', 'desc')->get(),
+            'tokens'         => SettingsHooks::personalTokens($user),
             'new_token'      => session('webdadosmcpconnector_new_token'),
         ]);
     }
@@ -77,6 +74,11 @@ class ProfileController extends Controller
                 }
                 $request->session()->flash('flash_success_floating', __('App disconnected'));
                 break;
+        }
+
+        // The list of everyone's connections in Manage > Settings posts here too.
+        if ($request->input('back') === 'settings' && auth()->user()->isAdmin()) {
+            return redirect()->route('settings', ['section' => SettingsHooks::SECTION]);
         }
 
         return redirect()->route('webdadosmcpconnector.profile', ['id' => $user->id]);

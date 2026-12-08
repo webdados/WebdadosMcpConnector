@@ -95,20 +95,24 @@ class SettingsHooks
             'discovery_static'  => $discovery,
             'discovery_ok'      => !$discovery || is_file(base_path('.well-known/oauth-authorization-server')),
             'connected_users'   => RefreshToken::whereNull('revoked_at')->whereNull('used_at')->where('expires_at', '>', now())->distinct()->count('user_id'),
-            'personal_tokens'   => Token::where('type', Token::TYPE_PERSONAL)->whereNull('revoked_at')->count(),
+            'personal_tokens'   => self::personalTokens()->count(),
         ];
     }
 
     /**
-     * Apps a user connected through OAuth, one entry per sign-in, still able to refresh.
+     * Apps connected through OAuth, one entry per sign-in, still able to refresh: one user's, or
+     * everyone's (for administrators) when no user is given.
      *
      * @return array
      */
-    public static function connectedApps($user)
+    public static function connectedApps($user = null)
     {
         $apps = [];
-        $live = RefreshToken::where('user_id', $user->id)->whereNull('revoked_at')->whereNull('used_at')
-            ->where('expires_at', '>', now())->orderBy('id', 'desc')->get();
+        $query = RefreshToken::whereNull('revoked_at')->whereNull('used_at')->where('expires_at', '>', now());
+        if ($user) {
+            $query->where('user_id', $user->id);
+        }
+        $live = $query->orderBy('id', 'desc')->get();
         foreach ($live as $refresh) {
             if (isset($apps[$refresh->family])) {
                 continue;
@@ -117,6 +121,7 @@ class SettingsHooks
             $first = RefreshToken::where('family', $refresh->family)->min('created_at');
             $last = Token::where('family', $refresh->family)->max('last_used_at');
             $apps[$refresh->family] = [
+                'user_id'    => (int) $refresh->user_id,
                 'family'     => $refresh->family,
                 'name'       => $client ? $client->name : __('Unknown app'),
                 'hosts'      => $client ? implode(', ', $client->redirectHosts()) : '',
@@ -127,5 +132,51 @@ class SettingsHooks
         }
 
         return array_values($apps);
+    }
+
+    /**
+     * Personal tokens still valid: one user's, or everyone's when no user is given.
+     *
+     * @return \Illuminate\Support\Collection
+     */
+    public static function personalTokens($user = null)
+    {
+        $query = Token::where('type', Token::TYPE_PERSONAL)->whereNull('revoked_at')
+            ->where(function ($query) {
+                $query->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            });
+        if ($user) {
+            $query->where('user_id', $user->id);
+        }
+
+        return $query->orderBy('id', 'desc')->get();
+    }
+
+    /**
+     * Every connection, for the settings page: apps and personal tokens, with their user.
+     *
+     * @return array
+     */
+    public static function allConnections()
+    {
+        $rows = [];
+        foreach (self::connectedApps() as $app) {
+            $rows[] = ['user_id' => $app['user_id'], 'kind' => 'app', 'name' => $app['name'], 'detail' => $app['hosts'],
+                'scopes' => $app['scopes'], 'since' => $app['connected'], 'last_used' => $app['last_used'], 'family' => $app['family']];
+        }
+        foreach (self::personalTokens() as $token) {
+            $rows[] = ['user_id' => (int) $token->user_id, 'kind' => 'token', 'name' => $token->name, 'detail' => '',
+                'scopes' => array_values(array_filter(['read', $token->hasScope('write') ? 'write' : null, $token->hasScope('send') ? 'send' : null])),
+                'since' => $token->created_at, 'last_used' => $token->last_used_at, 'token_id' => $token->id];
+        }
+        $users = \App\User::whereIn('id', array_unique(array_column($rows, 'user_id')))->get()->keyBy('id');
+        foreach ($rows as $i => $row) {
+            $rows[$i]['user'] = $users->get($row['user_id']);
+        }
+        usort($rows, function ($a, $b) {
+            return strcmp((string) $b['last_used'], (string) $a['last_used']);
+        });
+
+        return $rows;
     }
 }
