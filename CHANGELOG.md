@@ -1,6 +1,6 @@
 # Changelog
 
-## TBA
+## 0.6 - 2026-12-17
 
 * New "Allow sending" switch in Manage > Settings > MCP Connector, shown while changes are allowed, so an administrator can let assistants draft and change while only people send emails from FreeScout. It is on by default, so nothing changes until you turn it off. When it is off, connected apps cannot send at once and are not offered sending again. Replies already scheduled with Send Later are still sent at their time, so cancel them in FreeScout if they should not go out
 * The list of connections shows what each app or token can do now, not what it was granted when it connected
