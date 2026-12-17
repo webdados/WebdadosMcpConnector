@@ -33,6 +33,14 @@ t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
 curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
 https://claude.com"
 [ "$(setting order_addresses)" = 0 ] && ok "customer addresses unticked: off again" || fail "customer addresses still on"
+echo "$p" | grep -q 'id="mcp_sending"' && ok "sending switch on the page" || fail "sending switch missing"
+php_app "\\Option::set('webdadosmcpconnector.sending_enabled', true);"
+[ "$(setting sending_enabled)" = 1 ] && ok "sending on by default for installs that allowed changes" || fail "sending off"
+t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
+[ "$(setting sending_enabled)" = 0 ] && ok "sending unticked: saved as off" || fail "sending still on"
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.sending_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
+[ "$(setting sending_enabled)" = 1 ] && ok "sending switched back on" || fail "sending not on"
 code=$(curl -s -b $JG -o /dev/null -w '%{http_code}' $B/app-settings/webdadosmcpconnector); [ "$code" != 200 ] && ok "agent cannot open the settings section ($code)" || fail "agent opened settings"
 
 echo "1b. customer addresses switch only with the WooCommerce module"

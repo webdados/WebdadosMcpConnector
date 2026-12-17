@@ -23,6 +23,12 @@ tools | grep -q '"send_reply"' && fail "offered with changes and sending off" ||
 set_opt writes_enabled true
 tools | grep -q '"send_reply"' && tools | grep -q '"send_draft"' && ok "offered with the switch and the send scope" || fail "not offered"
 $T agentw send_reply "{\"id\":$C,\"text\":\"x\",\"confirm_send\":true}" | grep -q "Unknown tool" && ok "not offered to a token without the send scope" || fail "write token can send"
+set_opt sending_enabled false
+tools | grep -q '"send_reply"' && fail "offered with the sending switch off" || ok "not offered while the sending switch is off, changes still on"
+tools | grep -q '"save_draft"' && ok "drafts still offered with sending off" || fail "drafts lost with sending off"
+$T agents send_reply "{\"id\":$C,\"text\":\"x\",\"confirm_send\":true}" | grep -q "Unknown tool" && ok "a token that has the send scope cannot send with the switch off" || fail "sent with the switch off"
+set_opt sending_enabled true
+tools | grep -q '"send_reply"' && ok "offered again with the switch back on" || fail "not offered after turning sending back on"
 
 echo "2. send_reply"
 j0=$(jobs); r=$($T agents send_reply "{\"id\":$C,\"text\":\"Hi Ana\"}")

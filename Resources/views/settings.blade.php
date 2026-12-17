@@ -40,8 +40,8 @@
         </div>
     </div>
 
-    <div class="form-group">
-        <label for="mcp_writes" class="col-sm-2 control-label">{{ __('Allow changes and sending') }}</label>
+    <div class="form-group mcp-needs-enabled" @if (!$settings[$prefix.'enabled']) style="display:none" @endif>
+        <label for="mcp_writes" class="col-sm-2 control-label">{{ __('Allow changes') }}</label>
         <div class="col-sm-6">
             <div class="controls">
                 <div class="onoffswitch-wrap">
@@ -51,12 +51,27 @@
                     </div>
                 </div>
             </div>
-            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts and new conversation drafts, change the status and assignee of conversations, move conversations to another mailbox, merge conversations (a merge cannot be undone), delete conversations (they can be restored from the Deleted folder), and send replies and new emails to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send. Each email is sent only when the person tells the assistant to send it. Every change is recorded.') }}</p>
+            <p class="form-help">{{ __('Lets assistants add notes, save reply drafts and new conversation drafts, change the status and assignee of conversations, move conversations to another mailbox, merge conversations (a merge cannot be undone), and delete conversations (they can be restored from the Deleted folder). When connecting, each person chooses whether their assistant may make changes. Every change is recorded.') }}</p>
+        </div>
+    </div>
+
+    <div class="form-group mcp-needs-enabled" id="mcp_sending_group" @if (!$settings[$prefix.'enabled'] || !$settings[$prefix.'writes_enabled']) style="display:none" @endif>
+        <label for="mcp_sending" class="col-sm-2 control-label">{{ __('Allow sending') }}</label>
+        <div class="col-sm-6">
+            <div class="controls">
+                <div class="onoffswitch-wrap">
+                    <div class="onoffswitch">
+                        <input type="checkbox" name="settings[{{ $prefix }}sending_enabled]" value="1" id="mcp_sending" class="onoffswitch-checkbox" @if ($settings[$prefix.'sending_enabled']) checked @endif>
+                        <label class="onoffswitch-label" for="mcp_sending"></label>
+                    </div>
+                </div>
+            </div>
+            <p class="form-help">{{ __('Lets assistants send replies and new emails to customers. When connecting, each person chooses whether their assistant may send. Each email is sent only when the person tells the assistant to send it. Turn this off for "the assistant drafts, a person reviews and sends in FreeScout": apps already connected lose the ability to send at once, and apps that have to refresh their access are not offered it again. After turning it back on, those apps have to be connected again to send.') }}</p>
         </div>
     </div>
 
     @if (\Modules\WebdadosMcpConnector\Integrations\WooCommerce::active())
-    <div class="form-group">
+    <div class="form-group mcp-needs-enabled" @if (!$settings[$prefix.'enabled']) style="display:none" @endif>
         <label for="mcp_order_addresses" class="col-sm-2 control-label">{{ __('Customer addresses in orders') }}</label>
         <div class="col-sm-6">
             <div class="controls">
@@ -73,7 +88,7 @@
     </div>
     @endif
 
-    <div class="form-group">
+    <div class="form-group mcp-needs-enabled" @if (!$settings[$prefix.'enabled']) style="display:none" @endif>
         <label for="mcp_origins" class="col-sm-2 control-label">{{ __('Allowed web apps') }}</label>
         <div class="col-sm-6">
             <textarea id="mcp_origins" name="settings[{{ $prefix }}allowed_origins]" class="form-control input-sized-lg" rows="3">{{ $settings[$prefix.'allowed_origins'] }}</textarea>
@@ -87,6 +102,20 @@
         </div>
     </div>
 </form>
+<script type="text/javascript" {!! method_exists('\Helper', 'cspNonceAttr') ? \Helper::cspNonceAttr() : '' !!}>
+    // The settings below are shown only while the connector is enabled, and sending only while
+    // changes are allowed too. Hidden rows stay in the form, so their values are kept.
+    (function () {
+        var enabled = document.getElementById('mcp_enabled'), writes = document.getElementById('mcp_writes');
+        function update() {
+            document.querySelectorAll('.mcp-needs-enabled').forEach(function (row) {
+                row.style.display = enabled.checked && (row.id !== 'mcp_sending_group' || writes.checked) ? '' : 'none';
+            });
+        }
+        enabled.addEventListener('change', update);
+        writes.addEventListener('change', update);
+    })();
+</script>
 
 @php
     $connections = \Modules\WebdadosMcpConnector\Support\SettingsHooks::allConnections();
@@ -109,7 +138,7 @@
                     {{ $connection['name'] }}
                     <br><span class="text-help">{{ $connection['kind'] == 'app' ? __('App') : __('Personal token') }}@if ($connection['detail']) · {{ $connection['detail'] }}@endif</span>
                 </td>
-                <td>{{ in_array('send', $connection['scopes']) ? __('Read, change and send') : (in_array('write', $connection['scopes']) ? __('Read and change') : __('Read')) }}</td>
+                <td>{{ \Modules\WebdadosMcpConnector\Support\Settings::accessLabel($connection['scopes']) }}</td>
                 <td>{{ $connection['since'] ? App\User::dateFormat($connection['since']) : '' }}</td>
                 <td>{{ $connection['last_used'] ? App\User::dateFormat($connection['last_used']) : __('Never') }}</td>
                 <td>

@@ -37,7 +37,7 @@
                         @foreach ($apps as $app)
                             <tr>
                                 <td>{{ $app['name'] }} @if ($app['hosts'])<br><small class="text-help">{{ $app['hosts'] }}</small>@endif</td>
-                                <td>{{ in_array('send', $app['scopes']) ? __('Read, change and send') : (in_array('write', $app['scopes']) ? __('Read and change') : __('Read')) }}</td>
+                                <td>{{ \Modules\WebdadosMcpConnector\Support\Settings::accessLabel($app['scopes']) }}</td>
                                 <td>{{ $app['connected'] ? App\User::dateFormat($app['connected']) : '' }}</td>
                                 <td>{{ $app['last_used'] ? App\User::dateFormat($app['last_used']) : __('Never') }}</td>
                                 <td>
@@ -70,7 +70,7 @@
                         @foreach ($tokens as $token)
                             <tr>
                                 <td>{{ $token->name }}</td>
-                                <td>{{ $token->hasScope('send') ? __('Read, change and send') : ($token->hasScope('write') ? __('Read and change') : __('Read')) }}</td>
+                                <td>{{ \Modules\WebdadosMcpConnector\Support\Settings::accessLabel($token->getScopesArray()) }}</td>
                                 <td>{{ App\User::dateFormat($token->created_at) }}</td>
                                 <td>{{ $token->last_used_at ? App\User::dateFormat($token->last_used_at) : __('Never') }}</td>
                                 <td>{{ $token->expires_at ? App\User::dateFormat($token->expires_at) : __('Never') }}</td>

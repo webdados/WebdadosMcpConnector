@@ -7,7 +7,7 @@ use Modules\WebdadosMcpConnector\Support\Settings;
 
 class SettingsCommand extends Command
 {
-    protected $signature = 'webdadosmcpconnector:settings {key? : enabled, writes_enabled (changes and sending) or allowed_origins} {value? : on/off, or the origins separated by spaces}';
+    protected $signature = 'webdadosmcpconnector:settings {key? : enabled, writes_enabled (changes), sending_enabled or allowed_origins} {value? : on/off, or the origins separated by spaces}';
 
     protected $description = 'Show or change the connector\'s admin settings.';
 

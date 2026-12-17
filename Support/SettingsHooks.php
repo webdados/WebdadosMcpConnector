@@ -37,6 +37,7 @@ class SettingsHooks
                 // A checkbox left unticked is not posted: the default tells core what that means.
                 Settings::OPTION_PREFIX.'enabled'         => ['default' => true],
                 Settings::OPTION_PREFIX.'writes_enabled'  => ['default' => false],
+                Settings::OPTION_PREFIX.'sending_enabled' => ['default' => false],
                 Settings::OPTION_PREFIX.'allowed_origins' => [],
             ];
             // Only shown with the WooCommerce module active.
@@ -51,7 +52,7 @@ class SettingsHooks
             if ($section != self::SECTION) {
                 return $settings;
             }
-            foreach (['enabled', 'writes_enabled', 'allowed_origins'] as $key) {
+            foreach (['enabled', 'writes_enabled', 'sending_enabled', 'allowed_origins'] as $key) {
                 $settings[Settings::OPTION_PREFIX.$key] = Settings::get($key);
             }
             // The list FreeScout saves from: without the WooCommerce module the switch is not on

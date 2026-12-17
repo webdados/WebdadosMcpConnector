@@ -10,12 +10,15 @@ class Settings
     const OPTION_PREFIX = 'webdadosmcpconnector.';
 
     /**
-     * Defaults: the endpoint is on once the module is active; changes and sending stay off until
-     * an administrator turns them on (one switch, writes_enabled).
+     * Defaults: the endpoint is on once the module is active; changes stay off until an
+     * administrator turns them on. Sending is on, but only counts once changes are on, so
+     * installs that allowed changes and sending with the single switch of 0.5 and earlier keep
+     * sending.
      */
     const DEFAULTS = [
         'enabled'         => true,
         'writes_enabled'  => false,
+        'sending_enabled' => true,
         'allowed_origins' => "https://claude.ai\nhttps://claude.com",
         // Customers' addresses and phone numbers in get_customer_orders: personal data, off
         // until an administrator turns it on.
@@ -43,12 +46,29 @@ class Settings
     }
 
     /**
-     * Sending is allowed with the same switch as changes: each person still chooses, when
+     * Sending needs its own switch and the one for changes: each person still chooses, when
      * connecting, whether their assistant may send, and every email needs confirm_send.
      */
     public static function sendingEnabled()
     {
-        return self::writesEnabled();
+        return self::writesEnabled() && (bool) self::get('sending_enabled');
+    }
+
+    /**
+     * What a connection can do now: the scopes it was granted, limited to what the switches allow.
+     *
+     * @param string[] $scopes
+     */
+    public static function accessLabel(array $scopes)
+    {
+        if (in_array('send', $scopes, true) && self::sendingEnabled()) {
+            return __('Read, change and send');
+        }
+        if (in_array('write', $scopes, true) && self::writesEnabled()) {
+            return __('Read and change');
+        }
+
+        return __('Read');
     }
 
     /**

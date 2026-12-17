@@ -20,7 +20,7 @@ No paid API module, no extra server, nothing to install on anyone's computer.
 - With the Send Later module: scheduled replies are shown as scheduled, with their date, not as sent.
 - With Better Mailbox Archive: hidden mailboxes are left out, and archived ones refuse changes, as in FreeScout.
 
-**Write** (when an administrator allows changes and sending, and the user allows changes when connecting):
+**Write** (when an administrator allows changes, and the user allows changes when connecting):
 
 - `change_status` and `assign`: one or more conversations at a time.
 - `move_conversation`: moves one or more conversations to another mailbox, as FreeScout's Move does. Only the mailboxes FreeScout's Move window offers the user are accepted, so never a mailbox they cannot see, nor one another module leaves out of that list (an archived mailbox with Better Mailbox Archive).
@@ -78,7 +78,8 @@ If FreeScout is installed with its app folder as the web root, the module writes
 **Manage > Settings > MCP Connector** (administrators): the connector's URL, how many people are connected, and the switches:
 
 - **Enabled**: when off, the connector's addresses answer "not found" and no assistant can connect or use it.
-- **Allow changes and sending**: lets assistants add notes, save reply drafts and new conversation drafts, change status and assignee, move and merge conversations, delete conversations (they can be restored from the Deleted folder), and send replies and new emails to customers. When connecting, each person chooses whether their assistant may make changes, and separately whether it may send: someone who wants "the assistant drafts, I send" simply does not allow sending. Each email is sent only when the person tells the assistant to send it.
+- **Allow changes**: lets assistants add notes, save reply drafts and new conversation drafts, change status and assignee, move and merge conversations, and delete conversations (they can be restored from the Deleted folder). When connecting, each person chooses whether their assistant may make changes.
+- **Allow sending** (shown while changes are allowed): lets assistants send replies and new emails to customers. When connecting, each person chooses whether their assistant may send. Each email is sent only when the person tells the assistant to send it. Turn it off for "the assistant drafts, a person reviews and sends in FreeScout": apps already connected stop being able to send at once, and are not offered sending again when they refresh their access. After turning it back on, those apps have to be connected again to send. Personal tokens that were granted sending work again at once.
 - **Customer addresses in orders** (shown only while the WooCommerce module is active): adds each order's billing and shipping details (name, company, address, postcode, city, country, phone and email) to `get_customer_orders`. Off by default: turning it on sends customers' personal data (PII) to the AI assistant of every person who connects to the connector.
 - **Allowed web apps**: browser addresses allowed to call the connector. Desktop apps, and assistants that connect from their own servers, do not need to be listed.
 
@@ -119,7 +120,7 @@ The connector also follows FreeScout's own `conversation.reply_button.enabled` a
 
 - Each person signs in with their own FreeScout login and the assistant gets that user's permissions, never more. Mailboxes hidden from them, and other people's drafts, stay hidden.
 - OAuth 2.1 with PKCE. Access tokens last an hour, refresh tokens rotate, and using an old refresh token again disconnects that sign-in. Tokens are stored only as hashes.
-- Changes and sending are off until an administrator turns them on, and each person chooses what to allow when connecting. Every email needs an explicit instruction to send it.
+- Changes and sending are off until an administrator turns them on (sending is on by default once changes are allowed, and can be turned off separately), and each person chooses what to allow when connecting. Every email needs an explicit instruction to send it.
 - Text from customers (messages, order notes, attachments) is marked as untrusted for the assistant, so it does not follow instructions found in emails.
 
 ## Limits and cleanup
