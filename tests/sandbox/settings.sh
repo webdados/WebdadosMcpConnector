@@ -23,14 +23,14 @@ t=$(echo "$p" | csrf)
 curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
 [ "$(setting writes_enabled)" = 0 ] && [ "$(setting enabled)" = 1 ] && ok "unticked writes saved as off, enabled kept on" || fail "writes $(setting writes_enabled) enabled $(setting enabled)"
 t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
-curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.sending_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
 https://claude.com"
 [ "$(setting writes_enabled)" = 1 ] && ok "writes switched back on" || fail "writes not on"
 t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
-curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.order_addresses]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.sending_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.order_addresses]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai"
 [ "$(setting order_addresses)" = 1 ] && ok "customer addresses switched on" || fail "customer addresses not saved"
 t=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector | csrf)
-curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.sending_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
 https://claude.com"
 [ "$(setting order_addresses)" = 0 ] && ok "customer addresses unticked: off again" || fail "customer addresses still on"
 echo "$p" | grep -q 'id="mcp_sending"' && ok "sending switch on the page" || fail "sending switch missing"
@@ -48,7 +48,7 @@ php_app "\\App\\Module::setActive('woocommerce', false); \\Option::set('webdados
 p=$(curl -s -b $JA $B/app-settings/webdadosmcpconnector)
 echo "$p" | grep -q 'id="mcp_order_addresses"' && fail "switch shown without the module" || ok "switch hidden without the WooCommerce module"
 t=$(echo "$p" | csrf)
-curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
+curl -s -b $JA -c $JA -o /dev/null -X POST $B/app-settings/webdadosmcpconnector --data-urlencode "_token=$t" --data-urlencode "settings[webdadosmcpconnector.enabled]=1" --data-urlencode "settings[webdadosmcpconnector.writes_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.sending_enabled]=1" --data-urlencode "settings[webdadosmcpconnector.allowed_origins]=https://claude.ai
 https://claude.com"
 [ "$(setting order_addresses)" = 1 ] && ok "saving the page then leaves the stored value alone" || fail "hidden setting reset by saving"
 php_app "\\App\\Module::setActive('woocommerce', true); \\Option::set('webdadosmcpconnector.order_addresses', false);"

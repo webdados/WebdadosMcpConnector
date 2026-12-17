@@ -15,6 +15,7 @@ jobs() { q "select count(*) from jobs where payload like '%SendReplyToCustomer%'
 php $D/seed.php $APP --reset > /dev/null
 AGENT=$(q "select id from users where email='$FREESCOUT_SANDBOX_AGENT_EMAIL'"); SUPPORT=$(q "select id from mailboxes where email='support@sandbox.test'")
 C=$(q "select id from conversations where subject='Order 1234 arrived damaged'"); C2=$(q "select id from conversations where subject='Invoice needs a VAT number'")
+set_opt sending_enabled true
 set_opt writes_enabled false
 php_app "\Option::set('bettermailboxarchive.send_enabled_mailbox_$SUPPORT', '1');"
 
