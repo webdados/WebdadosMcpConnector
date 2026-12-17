@@ -37,7 +37,7 @@ class SettingsHooks
                 // A checkbox left unticked is not posted: the default tells core what that means.
                 Settings::OPTION_PREFIX.'enabled'         => ['default' => true],
                 Settings::OPTION_PREFIX.'writes_enabled'  => ['default' => false],
-                Settings::OPTION_PREFIX.'sending_enabled' => ['default' => false],
+                Settings::OPTION_PREFIX.'sending_enabled' => ['default' => true],
                 Settings::OPTION_PREFIX.'allowed_origins' => [],
             ];
             // Only shown with the WooCommerce module active.
