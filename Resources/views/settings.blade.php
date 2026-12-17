@@ -66,7 +66,7 @@
                     </div>
                 </div>
             </div>
-            <p class="form-help">{{ __('Lets assistants send replies and new emails to customers. When connecting, each person chooses whether their assistant may send. Each email is sent only when the person tells the assistant to send it. Turn this off for "the assistant drafts, a person reviews and sends in FreeScout": apps already connected lose the ability to send at once, and apps that have to refresh their access are not offered it again. After turning it back on, those apps have to be connected again to send.') }}</p>
+            <p class="form-help">{{ __('Lets assistants send replies and new emails to customers. When connecting, each person chooses whether their assistant may send. Each email is sent only when the person tells the assistant to send it. Turn this off for "the assistant drafts, a person reviews and sends in FreeScout": apps already connected lose the ability to send at once, and apps that have to refresh their access are not offered it again. After turning it back on, those apps have to be connected again to send. Replies an assistant already scheduled with Send Later are still sent at their time: cancel them in FreeScout if they should not go out.') }}</p>
         </div>
     </div>
 
